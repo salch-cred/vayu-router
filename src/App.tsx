@@ -369,18 +369,32 @@ print(res.choices[0].message.content)`,
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B]">
+    <div className="min-h-screen bg-[#FFFCF8] text-[#0D0D0D]">
+      {/* Mistral-inspired signature top micro-bar */}
+      <div className="grid h-1.5 w-full grid-cols-5">
+        <div className="bg-[#FFD800]" />
+        <div className="bg-[#FFAF00]" />
+        <div className="bg-[#FF8205]" />
+        <div className="bg-[#FA500F]" />
+        <div className="bg-[#E10500]" />
+      </div>
+
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#E6E1D6] bg-[#FFFCF8]/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button onClick={() => setTab('models')} className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#09090B] text-white">
-                <HugeiconsIcon icon={CpuChargeIcon} size={16} strokeWidth={2} />
+              <span className="grid h-7 w-7 grid-cols-2 grid-rows-2 overflow-hidden rounded-[3px] border border-[#0D0D0D]">
+                <span className="bg-[#FFD800]" />
+                <span className="bg-[#FA500F]" />
+                <span className="bg-[#FF8205]" />
+                <span className="bg-[#0D0D0D]" />
               </span>
-              <span className="text-[15px]">VayuRouter</span>
-              <span className="hidden rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 sm:inline">
-                RUST
+              <span className="text-[15px]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                VayuRouter
+              </span>
+              <span className="hidden border border-[#E6E1D6] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-700 sm:inline">
+                GO + VERCEL
               </span>
             </button>
 
@@ -389,8 +403,10 @@ print(res.choices[0].message.content)`,
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
-                    tab === item.id ? 'bg-zinc-100 text-[#09090B]' : 'text-zinc-500 hover:text-[#09090B]'
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                    tab === item.id
+                      ? 'bg-[#0D0D0D] text-white'
+                      : 'text-zinc-600 hover:bg-[#F3EEE4] hover:text-[#0D0D0D]'
                   }`}
                 >
                   <HugeiconsIcon icon={item.icon} size={15} strokeWidth={1.8} />
@@ -400,51 +416,51 @@ print(res.choices[0].message.content)`,
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <span
-              title={gatewayOnline ? 'Connected to Rust Axum gateway' : 'Standalone Vercel edge mode'}
-              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:inline-flex ${
+              title={gatewayOnline ? 'Connected to live Go/Vercel API' : 'Standalone mode'}
+              className={`hidden items-center gap-1.5 border px-2.5 py-1 text-[11px] font-medium sm:inline-flex ${
                 gatewayOnline
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-zinc-200 bg-zinc-50 text-zinc-600'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : 'border-[#E6E1D6] bg-white text-zinc-600'
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${gatewayOnline ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
-              {gatewayOnline ? 'Rust Gateway Live' : 'Edge Demo Mode'}
+              <span className={`h-1.5 w-1.5 rounded-full ${gatewayOnline ? 'bg-emerald-500' : 'bg-[#FA500F]'}`} />
+              {gatewayOnline ? 'API Live' : 'Ready'}
             </span>
 
-            <div className="flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-semibold">
+            <div className="flex border border-[#E6E1D6] bg-white p-0.5 text-[11px] font-semibold">
               <button
                 onClick={() => setCurrency('INR')}
-                className={`rounded px-2 py-0.5 transition ${currency === 'INR' ? 'bg-white text-[#09090B] shadow-sm' : 'text-zinc-500'}`}
+                className={`px-2 py-0.5 transition ${currency === 'INR' ? 'bg-[#0D0D0D] text-white' : 'text-zinc-500'}`}
               >
                 ₹ INR
               </button>
               <button
                 onClick={() => setCurrency('USD')}
-                className={`rounded px-2 py-0.5 transition ${currency === 'USD' ? 'bg-white text-[#09090B] shadow-sm' : 'text-zinc-500'}`}
+                className={`px-2 py-0.5 transition ${currency === 'USD' ? 'bg-[#0D0D0D] text-white' : 'text-zinc-500'}`}
               >
                 $ USD
               </button>
             </div>
 
             <button
-              onClick={() => setTab('wallet')}
-              className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-[12px] font-medium text-[#09090B] hover:bg-zinc-50"
+              onClick={() => setTab('playground')}
+              className="hidden bg-[#FA500F] px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-[#e1450a] sm:inline-flex"
             >
-              {balanceDisplay}
+              Try Router →
             </button>
           </div>
         </div>
 
         {/* Mobile Nav */}
-        <div className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-1.5 md:hidden">
+        <div className="flex gap-1 overflow-x-auto border-t border-[#E6E1D6] px-3 py-1.5 md:hidden">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium ${
-                tab === item.id ? 'bg-zinc-900 text-white' : 'text-zinc-600'
+              className={`flex shrink-0 items-center gap-1 px-2.5 py-1 text-[12px] font-medium ${
+                tab === item.id ? 'bg-[#0D0D0D] text-white' : 'text-zinc-600'
               }`}
             >
               <HugeiconsIcon icon={item.icon} size={14} strokeWidth={1.8} />
@@ -454,38 +470,114 @@ print(res.choices[0].message.content)`,
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        {/* Compact SaaS Hero / Stats Strip */}
-        <div className="mb-8 flex flex-col justify-between gap-6 border-b border-zinc-200 pb-8 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <p className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-500">
-              <HugeiconsIcon icon={Globe02Icon} size={14} strokeWidth={1.8} />
-              Built in Rust · OpenAI-compatible · UPI & GST ready
-            </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-[#09090B] sm:text-4xl">
-              One API for every AI model. Built to cut your bill in half.
+      {/* Mistral v3 Editorial Hero */}
+      <section className="border-b border-[#E6E1D6] bg-[#FFFCF8]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
+          <div className="lg:col-span-7">
+            <div className="mb-4 inline-flex items-center gap-2 border border-[#E6E1D6] bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0D0D0D]">
+              <span className="h-2 w-2 bg-[#FA500F]" />
+              Frontier AI Routing · Made for India & Global Teams
+            </div>
+            <h1
+              className="text-4xl font-semibold leading-[1.06] tracking-tight text-[#0D0D0D] sm:text-5xl lg:text-[54px]"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              Frontier AI.
+              <br />
+              Half the bill.
+              <br />
+              <span className="text-[#FA500F]">One Go API.</span>
             </h1>
-            <p className="mt-2.5 text-[14px] leading-relaxed text-zinc-600">
-              Route simple prompts to free/Indic models automatically, cache repeated queries in milliseconds, and verify
-              every rupee with SHA-256 signed usage receipts.
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-600">
+              VayuRouter unifies Sarvam Indic, Groq Llama, Gemini, DeepSeek, Claude, and GPT behind a single
+              OpenAI-compatible endpoint. Auto-route every prompt, cache repeated queries, and pay in ₹ INR via UPI.
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => setTab('playground')}
+                className="bg-[#0D0D0D] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-zinc-800"
+              >
+                Open Smart Router →
+              </button>
+              <button
+                onClick={() => setTab('keys')}
+                className="border border-[#0D0D0D] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0D0D0D] transition hover:bg-[#F3EEE4]"
+              >
+                Get Free API Key
+              </button>
+              <span className="font-mono text-[12px] text-zinc-500">
+                Balance: <strong className="text-[#0D0D0D]">{balanceDisplay}</strong> · Saved:{' '}
+                <strong className="text-emerald-700">{savedDisplay}</strong>
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:min-w-[340px]">
-            <div className="rounded-lg border border-zinc-200 bg-white p-3.5">
-              <p className="text-[11px] font-medium text-zinc-500">Balance</p>
-              <p className="mt-1 font-mono text-[16px] font-semibold">{balanceDisplay}</p>
-            </div>
-            <div className="rounded-lg border border-zinc-200 bg-white p-3.5">
-              <p className="text-[11px] font-medium text-zinc-500">Auto-Saved</p>
-              <p className="mt-1 font-mono text-[16px] font-semibold text-emerald-700">{savedDisplay}</p>
-            </div>
-            <div className="rounded-lg border border-zinc-200 bg-white p-3.5">
-              <p className="text-[11px] font-medium text-zinc-500">Cache Hits</p>
-              <p className="mt-1 font-mono text-[16px] font-semibold">{wallet.cache_hits}</p>
+          <div className="lg:col-span-5">
+            <div className="border border-[#0D0D0D] bg-[#0D0D0D] text-white shadow-[6px_6px_0px_#FA500F]">
+              <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5 text-[11px] font-mono text-zinc-400">
+                <span>POST /v1/chat/completions</span>
+                <span className="flex gap-1">
+                  <span className="h-2 w-2 bg-[#FFD800]" />
+                  <span className="h-2 w-2 bg-[#FF8205]" />
+                  <span className="h-2 w-2 bg-[#FA500F]" />
+                </span>
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-zinc-100">
+{`{
+  "model": "auto/smart",
+  "routed_to": "sarvam/sarvam-2b-indic",
+  "cache_hit": false,
+  "cost_inr": 0.0004,
+  "saved_vs_frontier": "94.2%",
+  "sha256_receipt": "9f86d081884c7d65..."
+}`}
+              </pre>
             </div>
           </div>
         </div>
+
+        {/* Provider Strip */}
+        <div className="border-t border-[#E6E1D6] bg-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 text-[11px] font-semibold uppercase tracking-widest text-zinc-500 sm:px-6">
+            <span>Sarvam AI</span>
+            <span>Groq</span>
+            <span>Google Gemini</span>
+            <span>DeepSeek</span>
+            <span>Anthropic</span>
+            <span>OpenAI</span>
+            <span className="text-[#FA500F]">UPI / GST Ready</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Column Mistral Architectural Pillars */}
+      <section className="border-b border-[#E6E1D6] bg-[#FFFCF8]">
+        <div className="mx-auto grid max-w-6xl divide-y divide-[#E6E1D6] px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="py-6 md:pr-6">
+            <span className="font-mono text-[11px] font-semibold text-[#FA500F]">01 / SMART ROUTING</span>
+            <h3 className="mt-1.5 text-[15px] font-semibold">Right model, every prompt.</h3>
+            <p className="mt-1 text-[13px] text-zinc-600">
+              Indic queries hit Sarvam Mumbai, general prompts hit free Groq Llama, and hard coding hits DeepSeek R1.
+            </p>
+          </div>
+          <div className="py-6 md:px-6">
+            <span className="font-mono text-[11px] font-semibold text-[#FA500F]">02 / VERIFIABLE RECEIPTS</span>
+            <h3 className="mt-1.5 text-[15px] font-semibold">Cryptographic billing proof.</h3>
+            <p className="mt-1 text-[13px] text-zinc-600">
+              Every call returns a SHA-256 signed receipt proving exact model, tokens, latency, and cost in ₹ or $.
+            </p>
+          </div>
+          <div className="py-6 md:pl-6">
+            <span className="font-mono text-[11px] font-semibold text-[#FA500F]">03 / INDIA-FIRST BILLING</span>
+            <h3 className="mt-1.5 text-[15px] font-semibold">Zero forex. Instant UPI.</h3>
+            <p className="mt-1 text-[13px] text-zinc-600">
+              Start with $0 using free tiers and BYOK, or top up prepaid INR credits with GST-ready invoices.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
         {/* MODELS TAB */}
         {tab === 'models' && (
@@ -1016,10 +1108,25 @@ print(res.choices[0].message.content)`,
         )}
       </main>
 
-      <footer className="mt-12 border-t border-zinc-200 bg-white py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-[12px] text-zinc-500 sm:flex-row sm:px-6">
-          <span>VayuRouter — Open-source AI API Marketplace</span>
-          <span>Rust Axum Gateway · React + Hugeicons · Vercel Ready</span>
+      <footer className="mt-16 border-t border-[#0D0D0D] bg-[#0D0D0D] py-10 text-zinc-400">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-2.5 text-white">
+            <span className="grid h-6 w-6 grid-cols-2 grid-rows-2 overflow-hidden">
+              <span className="bg-[#FFD800]" />
+              <span className="bg-[#FA500F]" />
+              <span className="bg-[#FF8205]" />
+              <span className="bg-white" />
+            </span>
+            <span className="font-semibold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              VayuRouter
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-6 text-[12px]">
+            <span>Native Go Serverless API</span>
+            <span>React + Hugeicons</span>
+            <span>UPI & GST Ready</span>
+            <span className="text-[#FFD800]">Vercel Production</span>
+          </div>
         </div>
       </footer>
     </div>
