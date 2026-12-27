@@ -123,6 +123,39 @@ var (
 
 const maxCacheEntries = 2000
 
+// Per-IP sliding-window rate limiter to block bot/wallet-drain attacks (30 req/min)
+type ipBucket struct {
+	count   int
+	resetAt time.Time
+}
+
+var (
+	rateMu    sync.Mutex
+	ipBuckets = map[string]*ipBucket{}
+)
+
+func allowIP(ip string) bool {
+	rateMu.Lock()
+	defer rateMu.Unlock()
+	now := time.Now()
+	b, ok := ipBuckets[ip]
+	if !ok || now.After(b.resetAt) {
+		if len(ipBuckets) > 10000 {
+			for k := range ipBuckets {
+				delete(ipBuckets, k)
+				break
+			}
+		}
+		ipBuckets[ip] = &ipBucket{count: 1, resetAt: now.Add(time.Minute)}
+		return true
+	}
+	if b.count >= 30 {
+		return false
+	}
+	b.count++
+	return true
+}
+
 func cacheGet(key string) (cachedEntry, bool) {
 	cacheMu.RLock()
 	val, ok := responseCache[key]
@@ -235,6 +268,9 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Methods", "POST,OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type,Authorization,x-provider-key")
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
@@ -246,11 +282,33 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Anti-abuse rate limit per client IP
+	clientIP := r.Header.Get("X-Forwarded-For")
+	if clientIP == "" {
+		clientIP = r.RemoteAddr
+	}
+	if idx := strings.Index(clientIP, ","); idx != -1 {
+		clientIP = strings.TrimSpace(clientIP[:idx])
+	}
+	if !allowIP(clientIP) {
+		w.WriteHeader(http.StatusTooManyRequests)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Rate limit exceeded (30 req/min). Try again shortly."}})
+		return
+	}
+
+	// Cap request body at 64KB to prevent giant-prompt billing attacks
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+
 	start := time.Now()
 	var req chatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Invalid JSON body"}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Invalid or oversized JSON body (max 64KB)"}})
+		return
+	}
+	if len(req.Messages) == 0 {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "messages array cannot be empty"}})
 		return
 	}
 
