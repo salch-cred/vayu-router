@@ -1324,24 +1324,63 @@ print(res.choices[0].message.content)`,
         </div>
       )}
 
-      <footer className="glass-nav mt-16 border-b-0 border-t border-slate-900/5 py-10 text-slate-600">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-2.5 text-slate-900">
-            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="shrink-0">
-              <rect width="32" height="32" rx="8" fill="#0F172A" />
-              <path d="M9 22L14 10H19L14 22H9Z" fill="#FFFFFF" />
-              <path d="M16.5 22L21.5 10H25L20 22H16.5Z" fill="#FFFFFF" fillOpacity="0.45" />
-            </svg>
-            <span className="text-[15px] font-semibold tracking-[-0.03em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              RouteBase
-            </span>
+      <footer className="glass-nav mt-20 border-b-0 border-t border-slate-900/5 py-12 text-slate-600">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid gap-10 md:grid-cols-12">
+            <div className="md:col-span-4">
+              <div className="flex items-center gap-2.5 text-slate-900">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="shrink-0">
+                  <rect width="32" height="32" rx="8" fill="#0F172A" />
+                  <path d="M9 22L14 10H19L14 22H9Z" fill="#FFFFFF" />
+                  <path d="M16.5 22L21.5 10H25L20 22H16.5Z" fill="#FFFFFF" fillOpacity="0.45" />
+                </svg>
+                <span className="text-[16px] font-semibold tracking-[-0.03em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  RouteBase
+                </span>
+              </div>
+              <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-slate-500">
+                Unified AI model routing, prompt caching, and transparent INR/USD billing for modern software teams.
+              </p>
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                All systems operational
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">
+              <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-900">Product</p>
+                <ul className="space-y-2 text-[13px]">
+                  <li><button onClick={() => setTab('models')} className="hover:text-slate-900">Models</button></li>
+                  <li><button onClick={() => setTab('playground')} className="hover:text-slate-900">Smart Router</button></li>
+                  <li><button onClick={() => setTab('wallet')} className="hover:text-slate-900">Pricing & UPI</button></li>
+                  <li><button onClick={() => setTab('receipts')} className="hover:text-slate-900">Receipts</button></li>
+                </ul>
+              </div>
+              <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-900">Developers</p>
+                <ul className="space-y-2 text-[13px]">
+                  <li><button onClick={() => setTab('keys')} className="hover:text-slate-900">API Keys</button></li>
+                  <li><button onClick={() => setTab('models')} className="hover:text-slate-900">OpenAI SDK</button></li>
+                  <li><button onClick={() => setTab('receipts')} className="hover:text-slate-900">Integrity Proofs</button></li>
+                  <li><span className="text-slate-400">Status</span></li>
+                </ul>
+              </div>
+              <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-900">Company</p>
+                <ul className="space-y-2 text-[13px]">
+                  <li><span className="text-slate-500">Security</span></li>
+                  <li><span className="text-slate-500">Privacy</span></li>
+                  <li><span className="text-slate-500">Terms</span></li>
+                  <li><span className="text-slate-500">Contact</span></li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-6 text-[12px]">
-            <span>Models</span>
-            <span>Smart Router</span>
-            <span>PQC-Ready Security</span>
-            <span>UPI & GST Ready</span>
-            <span className="font-medium text-emerald-700">All Systems Operational</span>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-900/5 pt-6 text-[12px] text-slate-400 sm:flex-row sm:items-center">
+            <span>© {new Date().getFullYear()} RouteBase. All rights reserved.</span>
+            <span>Built for India & global developers</span>
           </div>
         </div>
       </footer>
