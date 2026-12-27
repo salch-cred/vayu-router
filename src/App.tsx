@@ -533,6 +533,27 @@ print(res.choices[0].message.content)`,
       </section>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {/* Open-source shadcn/ui-style Workspace Tab Bar */}
+        <div className="mb-6 flex items-center justify-between border-b border-[#E2E2DE]">
+          <div className="flex gap-1 overflow-x-auto">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-[13px] font-medium transition-colors ${
+                  tab === item.id ? 'text-[#111111]' : 'text-zinc-500 hover:text-[#111111]'
+                }`}
+              >
+                <HugeiconsIcon icon={item.icon} size={15} strokeWidth={1.8} />
+                {item.label}
+                {tab === item.id && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#111111]" />}
+              </button>
+            ))}
+          </div>
+          <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+            {filteredModels.length} models · live pricing
+          </span>
+        </div>
 
         {/* MODELS TAB */}
         {tab === 'models' && (
