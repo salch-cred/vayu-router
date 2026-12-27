@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -93,17 +94,40 @@ type cachedEntry struct {
 }
 
 var (
+	cacheMu       sync.RWMutex
 	responseCache = map[string]cachedEntry{}
 	fastHTTP      = &http.Client{
 		Timeout: 30 * time.Second,
 		Transport: &http.Transport{
-			MaxIdleConns:        100,
-			MaxIdleConnsPerHost: 20,
+			MaxIdleConns:        1000,
+			MaxIdleConnsPerHost: 100,
 			IdleConnTimeout:     90 * time.Second,
 			ForceAttemptHTTP2:   true,
 		},
 	}
 )
+
+const maxCacheEntries = 2000
+
+func cacheGet(key string) (cachedEntry, bool) {
+	cacheMu.RLock()
+	val, ok := responseCache[key]
+	cacheMu.RUnlock()
+	return val, ok
+}
+
+func cacheSet(key string, entry cachedEntry) {
+	cacheMu.Lock()
+	if len(responseCache) >= maxCacheEntries {
+		// Evict one entry to keep memory strictly bounded
+		for k := range responseCache {
+			delete(responseCache, k)
+			break
+		}
+	}
+	responseCache[key] = entry
+	cacheMu.Unlock()
+}
 
 func compressText(s string) string {
 	// Collapse redundant whitespace and newlines
@@ -248,7 +272,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	cacheKey := fmt.Sprintf("%s|%s", target.ID, strings.ToLower(compressText(lastUser)))
 
 	if useCache {
-		if hit, ok := responseCache[cacheKey]; ok {
+		if hit, ok := cacheGet(cacheKey); ok {
 			baselineUSD := (float64(hit.PromptTokens)*3.0 + float64(hit.CompletionTokens)*15.0) / 1_000_000.0
 			savedINR := baselineUSD * usdToINR
 			receiptID := "rcpt_" + randomHex(6)
@@ -374,12 +398,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
+		cacheSet(cacheKey, cachedEntry{
 			Content:          content,
 			PromptTokens:     promptTokens,
 			CompletionTokens: completionTokens,
 			Model:            target.ID,
-		}
+		})
 	}
 
 	baselineUSD := (float64(promptTokens)*3.0 + float64(completionTokens)*15.0) / 1_000_000.0
