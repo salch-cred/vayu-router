@@ -1,0 +1,257 @@
+package handler
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+)
+
+const usdToINR = 84.5
+
+type routeTarget struct {
+	ID            string
+	URL           string
+	UpstreamModel string
+	EnvKey        string
+	InPerM        float64
+	OutPerM       float64
+}
+
+var targets = map[string]routeTarget{
+	"groq/llama-3.3-70b": {
+		ID: "groq/llama-3.3-70b", URL: "https://api.groq.com/openai/v1/chat/completions",
+		UpstreamModel: "llama-3.3-70b-versatile", EnvKey: "GROQ_API_KEY", InPerM: 0, OutPerM: 0,
+	},
+	"google/gemini-2.5-flash": {
+		ID: "google/gemini-2.5-flash", URL: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+		UpstreamModel: "gemini-2.0-flash", EnvKey: "GEMINI_API_KEY", InPerM: 0.15, OutPerM: 0.60,
+	},
+	"openai/gpt-4.1": {
+		ID: "openai/gpt-4.1", URL: "https://api.openai.com/v1/chat/completions",
+		UpstreamModel: "gpt-4.1", EnvKey: "OPENAI_API_KEY", InPerM: 2.00, OutPerM: 8.00,
+	},
+	"deepseek/deepseek-r1": {
+		ID: "deepseek/deepseek-r1", URL: "https://openrouter.ai/api/v1/chat/completions",
+		UpstreamModel: "deepseek/deepseek-r1", EnvKey: "OPENROUTER_API_KEY", InPerM: 0.55, OutPerM: 2.19,
+	},
+	"anthropic/claude-3.7-sonnet": {
+		ID: "anthropic/claude-3.7-sonnet", URL: "https://openrouter.ai/api/v1/chat/completions",
+		UpstreamModel: "anthropic/claude-3.7-sonnet", EnvKey: "OPENROUTER_API_KEY", InPerM: 3.00, OutPerM: 15.00,
+	},
+	"sarvam/sarvam-2b-indic": {
+		ID: "sarvam/sarvam-2b-indic", URL: "https://openrouter.ai/api/v1/chat/completions",
+		UpstreamModel: "sarvam/sarvam-2b-indic", EnvKey: "OPENROUTER_API_KEY", InPerM: 0.05, OutPerM: 0.10,
+	},
+}
+
+type chatMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type chatRequest struct {
+	Model    string        `json:"model"`
+	Messages []chatMessage `json:"messages"`
+}
+
+func classifyPrompt(text string) (string, string) {
+	lower := strings.ToLower(text)
+	for _, k := range []string{"hindi", "tamil", "telugu", "bengali", "marathi", "upi", "gst", "india", "indian"} {
+		if strings.Contains(lower, k) {
+			return "sarvam/sarvam-2b-indic", "Indic / India context -> low-cost Indic model"
+		}
+	}
+	for _, k := range []string{"rust", "go ", "golang", "code", "debug", "algorithm", "sql", "typescript", "architecture", "security"} {
+		if strings.Contains(lower, k) {
+			return "deepseek/deepseek-r1", "High reasoning / code complexity -> DeepSeek R1"
+		}
+	}
+	return "groq/llama-3.3-70b", "General / fast prompt -> Groq Llama 3.3 70B (free tier)"
+}
+
+func randomHex(n int) string {
+	b := make([]byte, n)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+func Handler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "POST,OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type,Authorization,x-provider-key")
+	w.Header().Set("Content-Type", "application/json")
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": "Method not allowed"})
+		return
+	}
+
+	start := time.Now()
+	var req chatRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Invalid JSON body"}})
+		return
+	}
+
+	requested := req.Model
+	if requested == "" {
+		requested = "auto/smart"
+	}
+
+	lastUser := "Hello"
+	for i := len(req.Messages) - 1; i >= 0; i-- {
+		if req.Messages[i].Role == "user" {
+			lastUser = req.Messages[i].Content
+			break
+		}
+	}
+
+	routedID, reason := requested, fmt.Sprintf("Direct model selection: %s", requested)
+	if requested == "auto/smart" {
+		routedID, reason = classifyPrompt(lastUser)
+	}
+
+	target, ok := targets[routedID]
+	if !ok {
+		target = targets["groq/llama-3.3-70b"]
+	}
+
+	byok := strings.TrimSpace(r.Header.Get("x-provider-key"))
+	apiKey := byok
+	if apiKey == "" {
+		apiKey = os.Getenv(target.EnvKey)
+	}
+	if apiKey == "" {
+		apiKey = os.Getenv("OPENROUTER_API_KEY")
+	}
+	if apiKey == "" {
+		apiKey = os.Getenv("GROQ_API_KEY")
+	}
+
+	if apiKey == "" {
+		w.WriteHeader(http.StatusBadGateway)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error": map[string]any{
+				"message": fmt.Sprintf("No live API key configured for %s. Set %s in Vercel Env Vars or pass x-provider-key (BYOK).", target.ID, target.EnvKey),
+				"type":    "upstream_configuration_error",
+			},
+		})
+		return
+	}
+
+	upstreamPayload, _ := json.Marshal(map[string]any{
+		"model":    target.UpstreamModel,
+		"messages": req.Messages,
+	})
+
+	upReq, err := http.NewRequest(http.MethodPost, target.URL, bytes.NewReader(upstreamPayload))
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
+		return
+	}
+	upReq.Header.Set("Content-Type", "application/json")
+	upReq.Header.Set("Authorization", "Bearer "+apiKey)
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	upResp, err := client.Do(upReq)
+	if err != nil {
+		w.WriteHeader(http.StatusBadGateway)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
+		return
+	}
+	defer upResp.Body.Close()
+
+	bodyBytes, _ := io.ReadAll(upResp.Body)
+	if upResp.StatusCode >= 400 {
+		w.WriteHeader(upResp.StatusCode)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": string(bodyBytes)}})
+		return
+	}
+
+	var upJSON struct {
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+		Usage struct {
+			PromptTokens     int `json:"prompt_tokens"`
+			CompletionTokens int `json:"completion_tokens"`
+		} `json:"usage"`
+	}
+	_ = json.Unmarshal(bodyBytes, &upJSON)
+
+	content := ""
+	if len(upJSON.Choices) > 0 {
+		content = upJSON.Choices[0].Message.Content
+	}
+	promptTokens := upJSON.Usage.PromptTokens
+	if promptTokens == 0 {
+		promptTokens = len(strings.Fields(lastUser)) + 8
+	}
+	completionTokens := upJSON.Usage.CompletionTokens
+	if completionTokens == 0 {
+		completionTokens = len(strings.Fields(content)) + 12
+	}
+
+	baselineUSD := (float64(promptTokens)*3.0 + float64(completionTokens)*15.0) / 1_000_000.0
+	actualUSD := (float64(promptTokens)*target.InPerM + float64(completionTokens)*target.OutPerM) / 1_000_000.0
+	savedINR := baselineUSD - actualUSD
+	if savedINR < 0 {
+		savedINR = 0
+	}
+	savedINR *= usdToINR
+
+	receiptID := "rcpt_" + randomHex(6)
+	ts := time.Now().Unix()
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%s|%d|%d|%.6f", receiptID, ts, target.ID, promptTokens, completionTokens, actualUSD)))
+	signature := hex.EncodeToString(sum[:])
+
+	_ = json.NewEncoder(w).Encode(map[string]any{
+		"id":      "chatcmpl-" + receiptID,
+		"object":  "chat.completion",
+		"created": ts,
+		"model":   target.ID,
+		"choices": []map[string]any{{
+			"index":         0,
+			"message":       map[string]string{"role": "assistant", "content": content},
+			"finish_reason": "stop",
+		}},
+		"usage": map[string]int{
+			"prompt_tokens":     promptTokens,
+			"completion_tokens": completionTokens,
+			"total_tokens":      promptTokens + completionTokens,
+		},
+		"vayu_receipt": map[string]any{
+			"id":                receiptID,
+			"timestamp":         ts,
+			"requested_model":   requested,
+			"routed_model":      target.ID,
+			"cache_hit":         false,
+			"prompt_tokens":     promptTokens,
+			"completion_tokens": completionTokens,
+			"cost_usd":          actualUSD,
+			"cost_inr":          actualUSD * usdToINR,
+			"baseline_usd":      baselineUSD,
+			"saved_inr":         savedINR,
+			"latency_ms":        time.Since(start).Milliseconds(),
+			"signature":         signature,
+			"reason":            reason,
+		},
+	})
+}
