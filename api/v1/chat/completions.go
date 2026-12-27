@@ -264,7 +264,11 @@ func randomHex(n int) string {
 }
 
 func Handler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
+	origin := os.Getenv("ALLOWED_ORIGIN")
+	if origin == "" {
+		origin = "*"
+	}
+	w.Header().Set("Access-Control-Allow-Origin", origin)
 	w.Header().Set("Access-Control-Allow-Methods", "POST,OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type,Authorization,x-provider-key")
 	w.Header().Set("Content-Type", "application/json")
@@ -370,6 +374,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			receiptID := "rcpt_" + randomHex(6)
 			ts := time.Now().Unix()
 			sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%s|%d|%d|0.000000", receiptID, ts, hit.Model, hit.PromptTokens, hit.CompletionTokens)))
+			w.Header().Set("X-RouteBase-Cache", "HIT")
+			w.Header().Set("X-RouteBase-Latency-Ms", fmt.Sprintf("%d", time.Since(start).Milliseconds()))
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"id":      "chatcmpl-" + receiptID,
 				"object":  "chat.completion",
