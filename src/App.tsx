@@ -556,9 +556,9 @@ print(res.choices[0].message.content)`,
 
             <button
               onClick={() => setTab('playground')}
-              className="hidden rounded-lg bg-[#FF4D00] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#e64500] sm:inline-flex"
+              className="hidden rounded-lg bg-slate-900 px-3.5 py-1.5 text-[12px] font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 sm:inline-flex"
             >
-              Launch →
+              Launch
             </button>
           </div>
         </div>
@@ -593,11 +593,11 @@ print(res.choices[0].message.content)`,
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:py-10">
           <div className="animate-fade-up max-w-xl">
             <h1
-              className="text-3xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl"
+              className="text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-slate-900 sm:text-4xl"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               One API for every AI model.{' '}
-              <span className="text-[#FF4D00]">Cut your bill in half.</span>
+              <span className="text-slate-500">Cut your bill in half.</span>
             </h1>
             <p className="mt-2.5 text-[14px] leading-relaxed text-slate-600">
               Auto-route prompts across the fastest global & Indic models with prompt caching and ₹ INR UPI billing.
