@@ -28,6 +28,7 @@ import {
   USD_TO_INR,
   WalletState,
 } from './data/models';
+import { supabase } from './lib/supabase';
 
 type Tab = 'models' | 'playground' | 'keys' | 'wallet' | 'receipts';
 
@@ -101,21 +102,95 @@ export default function App() {
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
 
-  const handleAuthSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user;
+      if (u) {
+        setUser({
+          name: (u.user_metadata?.full_name as string) || u.email?.split('@')[0] || 'User',
+          email: u.email || '',
+        });
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user;
+      if (u) {
+        setUser({
+          name: (u.user_metadata?.full_name as string) || u.email?.split('@')[0] || 'User',
+          email: u.email || '',
+        });
+      } else {
+        setUser(null);
+      }
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authEmail.trim() || !authPassword.trim()) return;
-    const profile = {
-      name: authMode === 'signup' && authName.trim() ? authName.trim() : authEmail.split('@')[0],
-      email: authEmail.trim(),
-    };
-    setUser(profile);
-    localStorage.setItem('routebase_user', JSON.stringify(profile));
-    setAuthOpen(false);
-    setAuthPassword('');
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      if (supabase) {
+        if (authMode === 'signup') {
+          const { error } = await supabase.auth.signUp({
+            email: authEmail.trim(),
+            password: authPassword,
+            options: { data: { full_name: authName.trim() } },
+          });
+          if (error) {
+            setAuthError(error.message);
+            return;
+          }
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({
+            email: authEmail.trim(),
+            password: authPassword,
+          });
+          if (error) {
+            setAuthError(error.message);
+            return;
+          }
+        }
+        setAuthOpen(false);
+        setAuthPassword('');
+        return;
+      }
+      const profile = {
+        name: authMode === 'signup' && authName.trim() ? authName.trim() : authEmail.split('@')[0],
+        email: authEmail.trim(),
+      };
+      setUser(profile);
+      localStorage.setItem('routebase_user', JSON.stringify(profile));
+      setAuthOpen(false);
+      setAuthPassword('');
+    } finally {
+      setAuthBusy(false);
+    }
   };
 
-  const handleSignOut = () => {
+  const handleGoogleSignIn = async () => {
+    if (!supabase) {
+      setAuthError('Add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY in Vercel to enable Google login.');
+      return;
+    }
+    setAuthError(null);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) setAuthError(error.message);
+  };
+
+  const handleSignOut = async () => {
+    if (supabase) await supabase.auth.signOut();
     setUser(null);
     localStorage.removeItem('routebase_user');
   };
@@ -1272,11 +1347,24 @@ print(res.choices[0].message.content)`,
                   className="h-10 w-full rounded-xl border border-slate-200 bg-white/90 px-3 text-[13px] outline-none focus:border-slate-400"
                 />
               </div>
+              {authError && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
+                  {authError}
+                </p>
+              )}
               <button
                 type="submit"
-                className="w-full rounded-xl bg-slate-900 py-2.5 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+                disabled={authBusy}
+                className="w-full rounded-xl bg-slate-900 py-2.5 text-[13px] font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
               >
-                {authMode === 'signin' ? 'Sign In →' : 'Create Free Account →'}
+                {authBusy ? 'Please wait...' : authMode === 'signin' ? 'Sign In →' : 'Create Free Account →'}
+              </button>
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 text-[13px] font-medium text-slate-800 transition hover:bg-slate-50"
+              >
+                Continue with Google
               </button>
             </form>
           </div>
