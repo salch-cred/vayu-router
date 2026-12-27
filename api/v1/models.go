@@ -21,7 +21,17 @@ type ModelInfo struct {
 
 var models = []ModelInfo{
 	{
-		ID: "auto/smart", Name: "Vayu Smart Auto-Router", Provider: "VayuRouter",
+		ID: "fireworks/deepseek-v4-flash", Name: "DeepSeek V4.1 Flash (Spot)", Provider: "Fireworks AI",
+		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.15, OutputUSDPerM: 0.60,
+		LatencyMS: 160, Tier: "Fast", Tags: []string{"Spot 50% Off", "99% Cache Off"}, FreeTier: false,
+	},
+	{
+		ID: "together/deepseek-v4-flash", Name: "DeepSeek V4.1 Flash", Provider: "Together AI",
+		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.24, OutputUSDPerM: 0.96,
+		LatencyMS: 190, Tier: "Fast", Tags: []string{"Prompt Cache", "Open Weights"}, FreeTier: false,
+	},
+	{
+		ID: "auto/smart", Name: "RouteBase Smart Router", Provider: "RouteBase",
 		Region: "IN / Global", ContextLength: 128000, InputUSDPerM: 0.12, OutputUSDPerM: 0.35,
 		LatencyMS: 190, Tier: "Router", Tags: []string{"Auto-Route", "Save 65%"}, FreeTier: true,
 	},

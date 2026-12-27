@@ -26,6 +26,14 @@ type routeTarget struct {
 }
 
 var targets = map[string]routeTarget{
+	"fireworks/deepseek-v4-flash": {
+		ID: "fireworks/deepseek-v4-flash", URL: "https://api.fireworks.ai/inference/v1/chat/completions",
+		UpstreamModel: "accounts/fireworks/models/deepseek-v3", EnvKey: "FIREWORKS_API_KEY", InPerM: 0.15, OutPerM: 0.60,
+	},
+	"together/deepseek-v4-flash": {
+		ID: "together/deepseek-v4-flash", URL: "https://api.together.xyz/v1/chat/completions",
+		UpstreamModel: "deepseek-ai/DeepSeek-V3", EnvKey: "TOGETHER_API_KEY", InPerM: 0.24, OutPerM: 0.96,
+	},
 	"groq/llama-3.3-70b": {
 		ID: "groq/llama-3.3-70b", URL: "https://api.groq.com/openai/v1/chat/completions",
 		UpstreamModel: "llama-3.3-70b-versatile", EnvKey: "GROQ_API_KEY", InPerM: 0, OutPerM: 0,
