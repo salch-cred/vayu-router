@@ -590,32 +590,52 @@ print(res.choices[0].message.content)`,
           className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
           aria-hidden="true"
         />
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:py-10">
-          <div className="animate-fade-up max-w-xl">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:py-12">
+          <div className="animate-fade-up max-w-2xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-900/10 bg-white/75 px-3 py-1 text-[11px] font-medium text-slate-600 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Unified Inference Infrastructure
+            </div>
             <h1
-              className="text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-slate-900 sm:text-4xl"
+              className="text-4xl font-semibold leading-[1.03] tracking-[-0.04em] text-slate-900 sm:text-5xl"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              One API for every AI model.{' '}
-              <span className="text-slate-500">Cut your bill in half.</span>
+              Every frontier model.
+              <br />
+              <span className="text-slate-500">One fast, lower-cost API.</span>
             </h1>
-            <p className="mt-2.5 text-[14px] leading-relaxed text-slate-600">
-              Auto-route prompts across the fastest global & Indic models with prompt caching and ₹ INR UPI billing.
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600">
+              RouteBase automatically selects the fastest, lowest-cost model per prompt with built-in caching,
+              hard-cap budgets, and transparent INR/USD billing.
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => setTab('playground')}
+                className="rounded-xl bg-slate-900 px-5 py-2.5 text-[13px] font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
+              >
+                Open Smart Router →
+              </button>
+              <button
+                onClick={() => setTab('keys')}
+                className="glass-panel rounded-xl px-5 py-2.5 text-[13px] font-medium text-slate-900 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
+              >
+                Get API Key
+              </button>
+            </div>
           </div>
 
-          <div className="glass-panel grid shrink-0 grid-cols-3 divide-x divide-slate-900/5 overflow-hidden rounded-2xl sm:min-w-[340px]">
-            <div className="p-3.5">
-              <p className="font-mono text-[10px] uppercase text-slate-500">Balance</p>
-              <p className="mt-0.5 font-mono text-[15px] font-semibold text-slate-900">{balanceDisplay}</p>
+          <div className="glass-panel grid shrink-0 grid-cols-3 divide-x divide-slate-900/5 overflow-hidden rounded-2xl sm:min-w-[360px]">
+            <div className="p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Balance</p>
+              <p className="mt-1 font-mono text-[16px] font-semibold text-slate-900">{balanceDisplay}</p>
             </div>
-            <div className="p-3.5">
-              <p className="font-mono text-[10px] uppercase text-slate-500">Saved</p>
-              <p className="mt-0.5 font-mono text-[15px] font-semibold text-emerald-700">{savedDisplay}</p>
+            <div className="p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Saved</p>
+              <p className="mt-1 font-mono text-[16px] font-semibold text-emerald-700">{savedDisplay}</p>
             </div>
-            <div className="p-3.5">
-              <p className="font-mono text-[10px] uppercase text-slate-500">Cache Hits</p>
-              <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#FF4D00]">{wallet.cache_hits}</p>
+            <div className="p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Cache Hits</p>
+              <p className="mt-1 font-mono text-[16px] font-semibold text-slate-900">{wallet.cache_hits}</p>
             </div>
           </div>
         </div>
