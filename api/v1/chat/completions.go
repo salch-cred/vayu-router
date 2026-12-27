@@ -83,13 +83,32 @@ type cachedEntry struct {
 var responseCache = map[string]cachedEntry{}
 
 func compressText(s string) string {
-	return strings.Join(strings.Fields(s), " ")
+	// Collapse redundant whitespace and newlines
+	out := strings.Join(strings.Fields(s), " ")
+	// Strip common low-entropy filler phrases safely (case-insensitive)
+	fillers := []string{
+		"please note that ",
+		"in order to ",
+		"at this point in time ",
+		"due to the fact that ",
+		"please kindly ",
+		"i would like you to ",
+	}
+	lower := strings.ToLower(out)
+	for _, f := range fillers {
+		if idx := strings.Index(lower, f); idx != -1 {
+			out = out[:idx] + out[idx+len(f):]
+			lower = strings.ToLower(out)
+		}
+	}
+	return strings.TrimSpace(out)
 }
 
-func alignMessages(msgs []chatMessage, compress, compact bool) ([]chatMessage, int) {
+func alignMessages(msgs []chatMessage, compress, compact bool) ([]chatMessage, int, int) {
 	out := make([]chatMessage, 0, len(msgs)+1)
 	var systemMsgs, otherMsgs []chatMessage
 	savedChars := 0
+	pruned := 0
 
 	for _, m := range msgs {
 		content := m.Content
@@ -108,6 +127,16 @@ func alignMessages(msgs []chatMessage, compress, compact bool) ([]chatMessage, i
 		}
 	}
 
+	// Sliding-window pruning: keep the last 6 non-system messages to prevent token explosion
+	const maxWindow = 6
+	if len(otherMsgs) > maxWindow {
+		pruned = len(otherMsgs) - maxWindow
+		for _, dropped := range otherMsgs[:pruned] {
+			savedChars += len(dropped.Content)
+		}
+		otherMsgs = otherMsgs[pruned:]
+	}
+
 	out = append(out, systemMsgs...)
 	if compact {
 		out = append(out, chatMessage{
@@ -116,7 +145,7 @@ func alignMessages(msgs []chatMessage, compress, compact bool) ([]chatMessage, i
 		})
 	}
 	out = append(out, otherMsgs...)
-	return out, savedChars
+	return out, savedChars, pruned
 }
 
 func classifyPrompt(text string) (string, string) {
@@ -191,7 +220,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	doCompact := req.CompactOutput != nil && *req.CompactOutput
 	useCache := req.UseCache == nil || *req.UseCache
 
-	alignedMessages, savedChars := alignMessages(req.Messages, doCompress, doCompact)
+	alignedMessages, savedChars, prunedMsgs := alignMessages(req.Messages, doCompress, doCompact)
+	estTokensSaved := savedChars / 4
 	cacheKey := fmt.Sprintf("%s|%s", target.ID, strings.ToLower(compressText(lastUser)))
 
 	if useCache {
@@ -232,6 +262,10 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 					"signature":         hex.EncodeToString(sum[:]),
 					"reason":            reason + " (served from semantic cache)",
 					"compressed_chars":  savedChars,
+			"est_tokens_saved":  estTokensSaved,
+			"pruned_messages":   prunedMsgs,
+					"est_tokens_saved":  estTokensSaved,
+					"pruned_messages":   prunedMsgs,
 				},
 			})
 			return
@@ -370,6 +404,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			"signature":         signature,
 			"reason":            reason,
 			"compressed_chars":  savedChars,
+			"est_tokens_saved":  estTokensSaved,
+			"pruned_messages":   prunedMsgs,
 		},
 	})
 }
