@@ -88,8 +88,12 @@ export default function App() {
   const [lastReceipt, setLastReceipt] = useState<UsageReceipt | null>(null);
 
   // Top-up state
-  const [topupAmount, setTopupAmount] = useState(500);
+  const [topupAmount, setTopupAmount] = useState(50);
   const [topupNotice, setTopupNotice] = useState<string | null>(null);
+  const isValidTopup = topupAmount >= 50;
+  const razorpayFee = isValidTopup ? Number((topupAmount * 0.02).toFixed(2)) : 0;
+  const razorpayGst = isValidTopup ? Number((razorpayFee * 0.18).toFixed(2)) : 0;
+  const totalPayable = isValidTopup ? Number((topupAmount + razorpayFee + razorpayGst).toFixed(2)) : 0;
 
   useEffect(() => {
     const checkGateway = async () => {
@@ -962,9 +966,11 @@ print(res.choices[0].message.content)`,
               </p>
 
               <div className="mt-5">
-                <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Select Amount (INR)</p>
+                <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                  Select or Enter Amount (Minimum ₹50)
+                </p>
                 <div className="grid grid-cols-4 gap-2">
-                  {[200, 500, 1000, 2500].map((amt) => (
+                  {[50, 200, 500, 1000].map((amt) => (
                     <button
                       key={amt}
                       onClick={() => setTopupAmount(amt)}
@@ -978,18 +984,54 @@ print(res.choices[0].message.content)`,
                     </button>
                   ))}
                 </div>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span className="font-mono text-[13px] text-zinc-500">₹</span>
+                  <input
+                    type="number"
+                    min={50}
+                    value={topupAmount}
+                    onChange={(e) => setTopupAmount(Math.max(0, Number(e.target.value)))}
+                    className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 font-mono text-[13px] outline-none focus:border-zinc-400"
+                    placeholder="Enter amount (min ₹50)"
+                  />
+                </div>
+                {!isValidTopup && (
+                  <p className="mt-1.5 text-[11px] font-medium text-red-600">Minimum top-up amount is ₹50.</p>
+                )}
+              </div>
+
+              {/* Razorpay Fee Calculation Breakdown */}
+              <div className="mt-4 space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[12px]">
+                <div className="flex justify-between">
+                  <span className="text-zinc-600">Wallet Credits Added</span>
+                  <span className="font-mono font-medium">₹{isValidTopup ? topupAmount.toFixed(2) : '0.00'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-600">Razorpay Gateway Fee (2%)</span>
+                  <span className="font-mono">₹{razorpayFee.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-600">GST on Fee (18%)</span>
+                  <span className="font-mono">₹{razorpayGst.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between border-t border-zinc-200 pt-1.5 font-semibold text-slate-900">
+                  <span>Total Payable</span>
+                  <span className="font-mono">₹{totalPayable.toFixed(2)}</span>
+                </div>
               </div>
 
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <button
+                  disabled={!isValidTopup}
                   onClick={() => handleTopup('UPI (GPay / PhonePe)')}
-                  className="flex-1 rounded-md bg-[#09090B] py-2.5 text-[13px] font-medium text-white hover:bg-zinc-800"
+                  className="flex-1 rounded-md bg-[#09090B] py-2.5 text-[13px] font-medium text-white hover:bg-zinc-800 disabled:opacity-40"
                 >
-                  Pay ₹{topupAmount} via UPI
+                  Pay ₹{totalPayable.toFixed(2)} via UPI
                 </button>
                 <button
+                  disabled={!isValidTopup}
                   onClick={() => handleTopup('Razorpay / Card')}
-                  className="flex-1 rounded-md border border-zinc-200 bg-white py-2.5 text-[13px] font-medium text-[#09090B] hover:bg-zinc-50"
+                  className="flex-1 rounded-md border border-zinc-200 bg-white py-2.5 text-[13px] font-medium text-[#09090B] hover:bg-zinc-50 disabled:opacity-40"
                 >
                   Card / Razorpay
                 </button>
