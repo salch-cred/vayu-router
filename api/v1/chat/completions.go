@@ -27,6 +27,18 @@ type routeTarget struct {
 }
 
 var targets = map[string]routeTarget{
+	"deepinfra/llama-3.3-70b": {
+		ID: "deepinfra/llama-3.3-70b", URL: "https://api.deepinfra.com/v1/openai/chat/completions",
+		UpstreamModel: "meta-llama/Llama-3.3-70B-Instruct", EnvKey: "DEEPINFRA_API_KEY", InPerM: 0.13, OutPerM: 0.40,
+	},
+	"novita/deepseek-v3": {
+		ID: "novita/deepseek-v3", URL: "https://api.novita.ai/v3/openai/chat/completions",
+		UpstreamModel: "deepseek/deepseek-v3", EnvKey: "NOVITA_API_KEY", InPerM: 0.14, OutPerM: 0.28,
+	},
+	"cerebras/llama-3.3-70b": {
+		ID: "cerebras/llama-3.3-70b", URL: "https://api.cerebras.ai/v1/chat/completions",
+		UpstreamModel: "llama-3.3-70b", EnvKey: "CEREBRAS_API_KEY", InPerM: 0.60, OutPerM: 0.60,
+	},
 	"sglang/radix-fast": {
 		ID: "sglang/radix-fast", URL: "http://127.0.0.1:30000/v1/chat/completions",
 		UpstreamModel: "default", EnvKey: "SGLANG_API_KEY", InPerM: 0.02, OutPerM: 0.06,

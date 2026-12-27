@@ -21,6 +21,21 @@ type ModelInfo struct {
 
 var models = []ModelInfo{
 	{
+		ID: "deepinfra/llama-3.3-70b", Name: "Llama 3.3 70B (DeepInfra)", Provider: "DeepInfra",
+		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.13, OutputUSDPerM: 0.40,
+		LatencyMS: 180, Tier: "Fast", Tags: []string{"Lowest Floor", "Prompt Cache"}, FreeTier: false,
+	},
+	{
+		ID: "novita/deepseek-v3", Name: "DeepSeek V3 (Novita)", Provider: "Novita AI",
+		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.14, OutputUSDPerM: 0.28,
+		LatencyMS: 210, Tier: "Fast", Tags: []string{"Ultra Cheap", "Open Weights"}, FreeTier: false,
+	},
+	{
+		ID: "cerebras/llama-3.3-70b", Name: "Llama 3.3 70B (Cerebras)", Provider: "Cerebras",
+		Region: "US Wafer-Scale", ContextLength: 128000, InputUSDPerM: 0.60, OutputUSDPerM: 0.60,
+		LatencyMS: 55, Tier: "Fast", Tags: []string{"Warp Speed", "~3000 tok/s"}, FreeTier: false,
+	},
+	{
 		ID: "sglang/radix-fast", Name: "SGLang RadixAttention", Provider: "Self-Hosted OSS",
 		Region: "Custom Edge", ContextLength: 128000, InputUSDPerM: 0.02, OutputUSDPerM: 0.06,
 		LatencyMS: 75, Tier: "Fast", Tags: []string{"OSS", "5x Prefix Cache"}, FreeTier: true,
