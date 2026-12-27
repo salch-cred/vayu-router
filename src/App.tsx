@@ -454,9 +454,9 @@ print(res.choices[0].message.content)`,
       {/* Future Robo-Tech Hero */}
       <section className="relative border-b border-[#1F242E]">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
-          <div className="lg:col-span-7">
+          <div className="animate-fade-up lg:col-span-7">
             <div className="mb-5 inline-flex items-center gap-2 border border-[#1F242E] bg-[#0D0F14] px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#00E5FF]">
-              <span className="h-1.5 w-1.5 bg-[#00E5FF]" />
+              <span className="h-1.5 w-1.5 animate-pulse bg-[#00E5FF]" />
               Autonomous Inference Router · India & Global
             </div>
             <h1
@@ -504,8 +504,8 @@ print(res.choices[0].message.content)`,
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative border border-[#1F242E] bg-[#0B0D12] p-1">
+          <div className="animate-fade-up-delay lg:col-span-5">
+            <div className="corner-ticks telemetry-scan relative border border-[#1F242E] bg-[#0B0D12] p-1">
               <div className="flex items-center justify-between border-b border-[#1F242E] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                 <span className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 bg-emerald-400" />
