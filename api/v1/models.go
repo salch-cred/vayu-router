@@ -21,6 +21,16 @@ type ModelInfo struct {
 
 var models = []ModelInfo{
 	{
+		ID: "siliconflow/deepseek-v3", Name: "DeepSeek V3 FP8 (SiliconFlow)", Provider: "SiliconFlow",
+		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.25, OutputUSDPerM: 1.00,
+		LatencyMS: 170, Tier: "Fast", Tags: []string{"MLA", "MoE", "FP8"}, FreeTier: false,
+	},
+	{
+		ID: "qwen/qwen-turbo", Name: "Qwen Turbo (MoE)", Provider: "Alibaba Qwen",
+		Region: "Global Edge", ContextLength: 1000000, InputUSDPerM: 0.05, OutputUSDPerM: 0.20,
+		LatencyMS: 130, Tier: "Fast", Tags: []string{"MoE", "1M Context", "MTP"}, FreeTier: false,
+	},
+	{
 		ID: "deepinfra/llama-3.3-70b", Name: "Llama 3.3 70B (DeepInfra)", Provider: "DeepInfra",
 		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.13, OutputUSDPerM: 0.40,
 		LatencyMS: 180, Tier: "Fast", Tags: []string{"Lowest Floor", "Prompt Cache"}, FreeTier: false,

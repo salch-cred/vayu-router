@@ -27,6 +27,14 @@ type routeTarget struct {
 }
 
 var targets = map[string]routeTarget{
+	"siliconflow/deepseek-v3": {
+		ID: "siliconflow/deepseek-v3", URL: "https://api.siliconflow.com/v1/chat/completions",
+		UpstreamModel: "deepseek-ai/DeepSeek-V3", EnvKey: "SILICONFLOW_API_KEY", InPerM: 0.25, OutPerM: 1.00,
+	},
+	"qwen/qwen-turbo": {
+		ID: "qwen/qwen-turbo", URL: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+		UpstreamModel: "qwen-turbo", EnvKey: "DASHSCOPE_API_KEY", InPerM: 0.05, OutPerM: 0.20,
+	},
 	"deepinfra/llama-3.3-70b": {
 		ID: "deepinfra/llama-3.3-70b", URL: "https://api.deepinfra.com/v1/openai/chat/completions",
 		UpstreamModel: "meta-llama/Llama-3.3-70B-Instruct", EnvKey: "DEEPINFRA_API_KEY", InPerM: 0.13, OutPerM: 0.40,
