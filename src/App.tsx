@@ -492,7 +492,7 @@ print(res.choices[0].message.content)`,
                 <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
               </svg>
               <span className="text-[17px] font-bold tracking-tight text-slate-900" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                routebase<span className="text-[#FF4D00]">.</span>
+                RouteBase<span className="text-[#FF4D00]">.</span>
               </span>
             </button>
 
@@ -1234,7 +1234,7 @@ print(res.choices[0].message.content)`,
                   <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
                 </svg>
                 <h2 className="text-[16px] font-semibold text-slate-900">
-                  {authMode === 'signin' ? 'Sign in to routebase.' : 'Create your account'}
+                  {authMode === 'signin' ? 'Sign in to RouteBase' : 'Create your account'}
                 </h2>
               </div>
               <button onClick={() => setAuthOpen(false)} className="text-sm text-slate-400 hover:text-slate-700">
@@ -1333,7 +1333,7 @@ print(res.choices[0].message.content)`,
               <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
             </svg>
             <span className="text-[15px] font-bold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              routebase<span className="text-[#FF4D00]">.</span>
+              RouteBase<span className="text-[#FF4D00]">.</span>
             </span>
           </div>
           <div className="flex flex-wrap gap-6 text-[12px]">
