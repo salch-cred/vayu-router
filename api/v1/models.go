@@ -21,6 +21,21 @@ type ModelInfo struct {
 
 var models = []ModelInfo{
 	{
+		ID: "sglang/radix-fast", Name: "SGLang RadixAttention", Provider: "Self-Hosted OSS",
+		Region: "Custom Edge", ContextLength: 128000, InputUSDPerM: 0.02, OutputUSDPerM: 0.06,
+		LatencyMS: 75, Tier: "Fast", Tags: []string{"OSS", "5x Prefix Cache"}, FreeTier: true,
+	},
+	{
+		ID: "vllm/paged-attn", Name: "vLLM PagedAttention", Provider: "Self-Hosted OSS",
+		Region: "Custom Edge", ContextLength: 128000, InputUSDPerM: 0.03, OutputUSDPerM: 0.08,
+		LatencyMS: 90, Tier: "Fast", Tags: []string{"OSS", "Continuous Batch"}, FreeTier: true,
+	},
+	{
+		ID: "llamacpp/local", Name: "llama.cpp Quantized", Provider: "Self-Hosted OSS",
+		Region: "Local / CPU", ContextLength: 32000, InputUSDPerM: 0.0, OutputUSDPerM: 0.0,
+		LatencyMS: 110, Tier: "Free", Tags: []string{"OSS", "Zero Cost"}, FreeTier: true,
+	},
+	{
 		ID: "fireworks/deepseek-v4-flash", Name: "DeepSeek V4.1 Flash (Spot)", Provider: "Fireworks AI",
 		Region: "Global Edge", ContextLength: 128000, InputUSDPerM: 0.15, OutputUSDPerM: 0.60,
 		LatencyMS: 160, Tier: "Fast", Tags: []string{"Spot 50% Off", "99% Cache Off"}, FreeTier: false,

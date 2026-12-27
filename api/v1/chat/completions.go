@@ -26,6 +26,18 @@ type routeTarget struct {
 }
 
 var targets = map[string]routeTarget{
+	"sglang/radix-fast": {
+		ID: "sglang/radix-fast", URL: "http://127.0.0.1:30000/v1/chat/completions",
+		UpstreamModel: "default", EnvKey: "SGLANG_API_KEY", InPerM: 0.02, OutPerM: 0.06,
+	},
+	"vllm/paged-attn": {
+		ID: "vllm/paged-attn", URL: "http://127.0.0.1:8000/v1/chat/completions",
+		UpstreamModel: "default", EnvKey: "VLLM_API_KEY", InPerM: 0.03, OutPerM: 0.08,
+	},
+	"llamacpp/local": {
+		ID: "llamacpp/local", URL: "http://127.0.0.1:8081/v1/chat/completions",
+		UpstreamModel: "local", EnvKey: "LLAMACPP_API_KEY", InPerM: 0.0, OutPerM: 0.0,
+	},
 	"fireworks/deepseek-v4-flash": {
 		ID: "fireworks/deepseek-v4-flash", URL: "https://api.fireworks.ai/inference/v1/chat/completions",
 		UpstreamModel: "accounts/fireworks/models/deepseek-v3", EnvKey: "FIREWORKS_API_KEY", InPerM: 0.15, OutPerM: 0.60,
