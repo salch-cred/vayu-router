@@ -594,7 +594,7 @@ print(res.choices[0].message.content)`,
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+            <div className="glass-panel overflow-x-auto rounded-2xl">
               <table className="w-full min-w-[680px] text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
@@ -671,7 +671,7 @@ print(res.choices[0].message.content)`,
             </div>
 
             {/* Quickstart Snippet */}
-            <div className="rounded-lg border border-zinc-200 bg-white p-5">
+            <div className="glass-panel rounded-2xl p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[14px] font-semibold">Drop-in OpenAI SDK compatibility</h2>
@@ -717,7 +717,7 @@ print(res.choices[0].message.content)`,
         {tab === 'playground' && (
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-7">
-              <div className="rounded-lg border border-zinc-200 bg-white p-5">
+              <div className="glass-panel rounded-2xl p-5">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <HugeiconsIcon icon={SparklesIcon} size={16} strokeWidth={1.8} />
@@ -801,7 +801,7 @@ print(res.choices[0].message.content)`,
               </div>
 
               {lastAnswer && (
-                <div className="rounded-lg border border-zinc-200 bg-white p-5">
+                <div className="glass-panel rounded-2xl p-5">
                   <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Gateway Response</p>
                   <p className="text-[13px] leading-relaxed text-zinc-800">{lastAnswer}</p>
                 </div>
@@ -809,7 +809,7 @@ print(res.choices[0].message.content)`,
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-lg border border-zinc-200 bg-white p-5">
+              <div className="glass-panel rounded-2xl p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <HugeiconsIcon icon={CheckmarkBadge01Icon} size={16} className="text-emerald-600" />
                   <h2 className="text-[14px] font-semibold">Signed Usage Receipt</h2>
@@ -881,7 +881,7 @@ print(res.choices[0].message.content)`,
         {/* API KEYS TAB */}
         {tab === 'keys' && (
           <div className="space-y-5">
-            <div className="rounded-lg border border-zinc-200 bg-white p-5">
+            <div className="glass-panel rounded-2xl p-5">
               <h2 className="mb-3 text-[14px] font-semibold">Create API Key</h2>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input
@@ -918,7 +918,7 @@ print(res.choices[0].message.content)`,
               )}
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+            <div className="glass-panel overflow-x-auto rounded-2xl">
               <table className="w-full min-w-[580px] text-left text-[13px]">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
@@ -958,7 +958,7 @@ print(res.choices[0].message.content)`,
         {/* WALLET & UPI TAB */}
         {tab === 'wallet' && (
           <div className="grid gap-5 md:grid-cols-2">
-            <div className="rounded-lg border border-zinc-200 bg-white p-5">
+            <div className="glass-panel rounded-2xl p-5">
               <p className="text-[12px] font-medium text-zinc-500">Prepaid Credits Balance</p>
               <p className="mt-1 font-mono text-3xl font-semibold tracking-tight">{balanceDisplay}</p>
               <p className="mt-1 text-[12px] text-zinc-500">
@@ -1044,7 +1044,7 @@ print(res.choices[0].message.content)`,
               )}
             </div>
 
-            <div className="rounded-lg border border-zinc-200 bg-white p-5">
+            <div className="glass-panel rounded-2xl p-5">
               <div className="mb-3 flex items-center gap-2">
                 <HugeiconsIcon icon={ShieldKeyIcon} size={16} strokeWidth={1.8} />
                 <h2 className="text-[14px] font-semibold">India-First Billing</h2>
@@ -1084,7 +1084,7 @@ print(res.choices[0].message.content)`,
 
         {/* SIGNED RECEIPTS TAB */}
         {tab === 'receipts' && (
-          <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+          <div className="glass-panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[680px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
@@ -1131,12 +1131,12 @@ print(res.choices[0].message.content)`,
         )}
       </main>
 
-      <footer className="mt-16 border-t border-[#0D0D0D] bg-[#0D0D0D] py-10 text-zinc-400">
+      <footer className="glass-nav mt-16 border-b-0 border-t border-slate-900/5 py-10 text-slate-600">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-2.5 text-white">
-            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="32" height="32" fill="#FFFFFF" />
-              <rect x="7" y="20" width="18" height="4" fill="#111111" />
+          <div className="flex items-center gap-2.5 text-slate-900">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="rounded-md">
+              <rect width="32" height="32" fill="#0F172A" />
+              <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
               <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
             </svg>
             <span className="text-[15px] font-bold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
@@ -1148,7 +1148,7 @@ print(res.choices[0].message.content)`,
             <span>Smart Router</span>
             <span>PQC-Ready Security</span>
             <span>UPI & GST Ready</span>
-            <span className="text-[#FFD800]">All Systems Operational</span>
+            <span className="font-medium text-emerald-700">All Systems Operational</span>
           </div>
         </div>
       </footer>
