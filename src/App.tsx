@@ -369,13 +369,13 @@ print(res.choices[0].message.content)`,
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#111111] studio-dots">
-      {/* Top Telemetry Bar */}
+      {/* Top Announcement Bar */}
       <div className="flex h-7 items-center justify-between border-b border-[#E2E2DE] bg-white px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse bg-[#FF4D00]" />
-          VAYU-ROUTER // GO-NATIVE VERCEL API
+          VAYUROUTER · UNIFIED AI API GATEWAY
         </span>
-        <span className="hidden sm:inline">LATENCY 120MS · SHA-256 RECEIPTS · UPI & GST READY</span>
+        <span className="hidden sm:inline">99.98% UPTIME · INR & USD BILLING · GST READY</span>
       </div>
 
       {/* Top Navigation */}
@@ -738,13 +738,13 @@ print(res.choices[0].message.content)`,
                   </div>
                   <div>
                     <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                      BYOK Key (optional, sent as x-provider-key)
+                      Provider Key (optional)
                     </label>
                     <input
                       type="password"
                       value={byokKey}
                       onChange={(e) => setByokKey(e.target.value)}
-                      placeholder="gsk_... / AIza... / sk-..."
+                      placeholder="Paste your key (optional)"
                       className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 font-mono text-[12px] outline-none focus:border-zinc-400"
                     />
                   </div>
@@ -805,7 +805,7 @@ print(res.choices[0].message.content)`,
                           lastReceipt.cache_hit ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-700'
                         }`}
                       >
-                        {lastReceipt.cache_hit ? 'CACHE HIT (~90% margin)' : 'CACHE MISS'}
+                        {lastReceipt.cache_hit ? 'CACHE HIT' : 'CACHE MISS'}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-zinc-100 pb-2">
@@ -977,7 +977,7 @@ print(res.choices[0].message.content)`,
             <div className="rounded-lg border border-zinc-200 bg-white p-5">
               <div className="mb-3 flex items-center gap-2">
                 <HugeiconsIcon icon={ShieldKeyIcon} size={16} strokeWidth={1.8} />
-                <h2 className="text-[14px] font-semibold">India-First Billing & Profit Model</h2>
+                <h2 className="text-[14px] font-semibold">India-First Billing</h2>
               </div>
               <ul className="space-y-3 text-[13px] text-zinc-600">
                 <li className="flex gap-2.5">
@@ -1003,8 +1003,8 @@ print(res.choices[0].message.content)`,
                     <HugeiconsIcon icon={CheckmarkBadge01Icon} size={15} />
                   </span>
                   <span>
-                    <strong className="text-[#09090B]">$0 Start Strategy:</strong> Free-tier routing (Groq, Gemini,
-                    Sarvam) + prepaid credits + BYOK mode.
+                    <strong className="text-[#09090B]">Flexible Access:</strong> Start free with managed tiers or bring
+                    your own provider keys anytime.
                   </span>
                 </li>
               </ul>
@@ -1075,10 +1075,10 @@ print(res.choices[0].message.content)`,
             </span>
           </div>
           <div className="flex flex-wrap gap-6 text-[12px]">
-            <span>Native Go Serverless API</span>
-            <span>React + Hugeicons</span>
+            <span>Models</span>
+            <span>Smart Router</span>
             <span>UPI & GST Ready</span>
-            <span className="text-[#FFD800]">Vercel Production</span>
+            <span className="text-[#FFD800]">All Systems Operational</span>
           </div>
         </div>
       </footer>
