@@ -415,55 +415,114 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	byok := strings.TrimSpace(r.Header.Get("x-provider-key"))
-	apiKey := byok
-	if apiKey == "" {
-		apiKey = os.Getenv(target.EnvKey)
-	}
-	if apiKey == "" {
-		apiKey = os.Getenv("OPENROUTER_API_KEY")
-	}
-	if apiKey == "" {
-		apiKey = os.Getenv("GROQ_API_KEY")
+	// Build Automatic Fallback Chain: requested target -> cheapest/free backups with configured keys
+	fallbackOrder := []string{
+		target.ID,
+		"groq/llama-3.3-70b",
+		"fireworks/deepseek-v4-flash",
+		"together/deepseek-v4-flash",
+		"deepinfra/llama-3.3-70b",
+		"novita/deepseek-v3",
+		"google/gemini-2.5-flash",
+		"cerebras/llama-3.3-70b",
 	}
 
-	if apiKey == "" {
+	seen := map[string]bool{}
+	var attempts []routeTarget
+	byok := strings.TrimSpace(r.Header.Get("x-provider-key"))
+
+	for _, id := range fallbackOrder {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		cand, exists := targets[id]
+		if !exists {
+			continue
+		}
+		key := byok
+		if key == "" {
+			key = os.Getenv(cand.EnvKey)
+		}
+		if key == "" {
+			key = os.Getenv("OPENROUTER_API_KEY")
+		}
+		if key == "" {
+			key = os.Getenv("GROQ_API_KEY")
+		}
+		if key != "" {
+			attempts = append(attempts, cand)
+		}
+		if byok != "" {
+			break
+		}
+	}
+
+	if len(attempts) == 0 {
 		w.WriteHeader(http.StatusBadGateway)
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"error": map[string]any{
-				"message": fmt.Sprintf("No live API key configured for %s. Set %s in Vercel Env Vars or pass x-provider-key.", target.ID, target.EnvKey),
+				"message": fmt.Sprintf("No live API key configured for %s. Set %s (or GROQ_API_KEY / GEMINI_API_KEY / FIREWORKS_API_KEY / TOGETHER_API_KEY) in Vercel Env Vars, or pass x-provider-key.", target.ID, target.EnvKey),
 				"type":    "upstream_configuration_error",
 			},
 		})
 		return
 	}
 
-	upstreamPayload, _ := json.Marshal(map[string]any{
-		"model":    target.UpstreamModel,
-		"messages": alignedMessages,
-	})
+	var bodyBytes []byte
+	var lastErr string
+	fallbackUsed := false
+	originalTarget := target.ID
 
-	upReq, err := http.NewRequest(http.MethodPost, target.URL, bytes.NewReader(upstreamPayload))
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
-		return
+	for i, cand := range attempts {
+		key := byok
+		if key == "" {
+			key = os.Getenv(cand.EnvKey)
+		}
+		if key == "" {
+			key = os.Getenv("OPENROUTER_API_KEY")
+		}
+		if key == "" {
+			key = os.Getenv("GROQ_API_KEY")
+		}
+
+		upstreamPayload, _ := json.Marshal(map[string]any{
+			"model":    cand.UpstreamModel,
+			"messages": alignedMessages,
+		})
+		upReq, err := http.NewRequest(http.MethodPost, cand.URL, bytes.NewReader(upstreamPayload))
+		if err != nil {
+			lastErr = err.Error()
+			continue
+		}
+		upReq.Header.Set("Content-Type", "application/json")
+		upReq.Header.Set("Authorization", "Bearer "+key)
+
+		upResp, err := fastHTTP.Do(upReq)
+		if err != nil {
+			lastErr = err.Error()
+			continue
+		}
+		b, _ := io.ReadAll(upResp.Body)
+		upResp.Body.Close()
+
+		if upResp.StatusCode >= 400 {
+			lastErr = fmt.Sprintf("%s returned %d: %s", cand.ID, upResp.StatusCode, string(b))
+			continue
+		}
+
+		bodyBytes = b
+		target = cand
+		if i > 0 {
+			fallbackUsed = true
+			reason = fmt.Sprintf("Auto-failover from %s -> %s", originalTarget, cand.ID)
+		}
+		break
 	}
-	upReq.Header.Set("Content-Type", "application/json")
-	upReq.Header.Set("Authorization", "Bearer "+apiKey)
 
-	upResp, err := fastHTTP.Do(upReq)
-	if err != nil {
+	if len(bodyBytes) == 0 {
 		w.WriteHeader(http.StatusBadGateway)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
-		return
-	}
-	defer upResp.Body.Close()
-
-	bodyBytes, _ := io.ReadAll(upResp.Body)
-	if upResp.StatusCode >= 400 {
-		w.WriteHeader(upResp.StatusCode)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": string(bodyBytes)}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": lastErr}})
 		return
 	}
 
@@ -550,6 +609,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			"pruned_messages":   prunedMsgs,
 			"budget_capped":     budgetCapped,
 			"delta_reply":       doDelta,
+			"fallback_used":     fallbackUsed,
 		},
 	})
 }
