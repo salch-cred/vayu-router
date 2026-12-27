@@ -368,26 +368,26 @@ print(res.choices[0].message.content)`,
   ];
 
   return (
-    <div className="min-h-screen bg-[#07080A] text-zinc-100 robo-grid">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#111111] studio-dots">
       {/* Top Telemetry Bar */}
-      <div className="flex h-7 items-center justify-between border-b border-[#1A1E27] bg-[#090B0F] px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
+      <div className="flex h-7 items-center justify-between border-b border-[#E2E2DE] bg-white px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
         <span className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 bg-[#00E5FF]" />
-          SYS://VAYU-ROUTER.NODE-01 // GO-NATIVE
+          <span className="h-1.5 w-1.5 animate-pulse bg-[#FF4D00]" />
+          VAYU-ROUTER // GO-NATIVE VERCEL API
         </span>
-        <span className="hidden sm:inline">LATENCY: 120MS AVG · UPTIME: 99.98% · SHA-256 VERIFIED</span>
+        <span className="hidden sm:inline">LATENCY 120MS · SHA-256 RECEIPTS · UPI & GST READY</span>
       </div>
 
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#1F242E] bg-[#07080A]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#E2E2DE] bg-[#F7F7F5]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button onClick={() => setTab('models')} className="flex items-center gap-2.5 font-semibold tracking-tight">
-              <span className="flex h-7 w-7 items-center justify-center border border-[#00E5FF]/50 bg-[#00E5FF]/10 text-[#00E5FF]">
+              <span className="flex h-7 w-7 items-center justify-center bg-[#111111] text-white">
                 <HugeiconsIcon icon={CpuChargeIcon} size={15} strokeWidth={2} />
               </span>
-              <span className="text-[15px] tracking-tight text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                VAYU<span className="text-[#00E5FF]">ROUTER</span>
+              <span className="text-[15px] tracking-tight text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                VAYU<span className="text-[#FF4D00]">ROUTER</span>
               </span>
             </button>
 
@@ -398,8 +398,8 @@ print(res.choices[0].message.content)`,
                   onClick={() => setTab(item.id)}
                   className={`flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
                     tab === item.id
-                      ? 'border-[#00E5FF]/60 bg-[#00E5FF]/10 text-[#00E5FF]'
-                      : 'border-transparent text-zinc-400 hover:border-[#1F242E] hover:text-white'
+                      ? 'border-[#111111] bg-[#111111] text-white'
+                      : 'border-transparent text-zinc-600 hover:border-[#D4D4CE] hover:bg-white hover:text-[#111111]'
                   }`}
                 >
                   <HugeiconsIcon icon={item.icon} size={14} strokeWidth={1.8} />
@@ -410,16 +410,16 @@ print(res.choices[0].message.content)`,
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex border border-[#1F242E] bg-[#0D0F14] p-0.5 font-mono text-[10px] font-semibold">
+            <div className="flex border border-[#D4D4CE] bg-white p-0.5 font-mono text-[10px] font-semibold">
               <button
                 onClick={() => setCurrency('INR')}
-                className={`px-2 py-0.5 transition ${currency === 'INR' ? 'bg-[#00E5FF] text-[#07080A]' : 'text-zinc-500 hover:text-zinc-200'}`}
+                className={`px-2 py-0.5 transition ${currency === 'INR' ? 'bg-[#111111] text-white' : 'text-zinc-500 hover:text-[#111111]'}`}
               >
                 ₹ INR
               </button>
               <button
                 onClick={() => setCurrency('USD')}
-                className={`px-2 py-0.5 transition ${currency === 'USD' ? 'bg-[#00E5FF] text-[#07080A]' : 'text-zinc-500 hover:text-zinc-200'}`}
+                className={`px-2 py-0.5 transition ${currency === 'USD' ? 'bg-[#111111] text-white' : 'text-zinc-500 hover:text-[#111111]'}`}
               >
                 $ USD
               </button>
@@ -427,7 +427,7 @@ print(res.choices[0].message.content)`,
 
             <button
               onClick={() => setTab('playground')}
-              className="hidden border border-[#00E5FF] bg-[#00E5FF] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#07080A] transition hover:bg-[#33ECFF] sm:inline-flex"
+              className="hidden bg-[#FF4D00] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white transition hover:bg-[#e64500] sm:inline-flex"
             >
               Launch →
             </button>
@@ -435,13 +435,13 @@ print(res.choices[0].message.content)`,
         </div>
 
         {/* Mobile Nav */}
-        <div className="flex gap-1 overflow-x-auto border-t border-[#1F242E] px-3 py-1.5 md:hidden">
+        <div className="flex gap-1 overflow-x-auto border-t border-[#E2E2DE] bg-white px-3 py-1.5 md:hidden">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
               className={`flex shrink-0 items-center gap-1 border px-2.5 py-1 font-mono text-[11px] uppercase ${
-                tab === item.id ? 'border-[#00E5FF] bg-[#00E5FF]/10 text-[#00E5FF]' : 'border-transparent text-zinc-400'
+                tab === item.id ? 'border-[#111111] bg-[#111111] text-white' : 'border-transparent text-zinc-600'
               }`}
             >
               <HugeiconsIcon icon={item.icon} size={13} strokeWidth={1.8} />
@@ -451,69 +451,69 @@ print(res.choices[0].message.content)`,
         </div>
       </header>
 
-      {/* Future Robo-Tech Hero */}
-      <section className="relative border-b border-[#1F242E]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
+      {/* Light Precision Engineering Hero */}
+      <section className="border-b border-[#E2E2DE]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
           <div className="animate-fade-up lg:col-span-7">
-            <div className="mb-5 inline-flex items-center gap-2 border border-[#1F242E] bg-[#0D0F14] px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#00E5FF]">
-              <span className="h-1.5 w-1.5 animate-pulse bg-[#00E5FF]" />
-              Autonomous Inference Router · India & Global
+            <div className="mb-4 inline-flex items-center gap-2 border border-[#D4D4CE] bg-white px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#111111]">
+              <span className="h-1.5 w-1.5 bg-[#FF4D00]" />
+              Autonomous AI Router · India & Global
             </div>
             <h1
-              className="text-4xl font-semibold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-[56px]"
+              className="text-4xl font-semibold leading-[1.04] tracking-tight text-[#111111] sm:text-5xl lg:text-[56px]"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              Precision AI routing.
+              One clean API.
               <br />
-              Built like <span className="text-[#00E5FF]">robotics</span>.
+              Smarter <span className="text-[#FF4D00]">routing</span>.
               <br />
-              Priced in <span className="text-[#FF5E1A]">₹ INR</span>.
+              Half the bill.
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-              One OpenAI-compatible Go gateway that automatically dispatches Indic, coding, and lightweight prompts to
-              the fastest, lowest-cost model — with SHA-256 signed billing receipts.
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-600">
+              Route every prompt across Sarvam Indic, Groq Llama, Gemini, DeepSeek, Claude, and GPT automatically —
+              with SHA-256 signed billing receipts and instant ₹ INR UPI top-ups.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setTab('playground')}
-                className="bg-[#00E5FF] px-5 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-[#07080A] transition hover:bg-[#33ECFF]"
+                className="bg-[#111111] px-5 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-white transition hover:bg-zinc-800"
               >
                 Open Smart Router →
               </button>
               <button
                 onClick={() => setTab('keys')}
-                className="border border-[#2D3442] bg-[#0D0F14] px-5 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-zinc-200 transition hover:border-[#00E5FF]/60 hover:text-white"
+                className="border border-[#111111] bg-white px-5 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-[#111111] transition hover:bg-zinc-100"
               >
-                Provision Key
+                Get API Key
               </button>
             </div>
 
-            <div className="mt-8 grid max-w-lg grid-cols-3 border border-[#1F242E] bg-[#0D0F14]">
-              <div className="border-r border-[#1F242E] p-3">
+            <div className="mt-8 grid max-w-lg grid-cols-3 border border-[#D4D4CE] bg-white">
+              <div className="border-r border-[#E2E2DE] p-3">
                 <p className="font-mono text-[10px] uppercase text-zinc-500">Wallet</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-white">{balanceDisplay}</p>
+                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#111111]">{balanceDisplay}</p>
               </div>
-              <div className="border-r border-[#1F242E] p-3">
+              <div className="border-r border-[#E2E2DE] p-3">
                 <p className="font-mono text-[10px] uppercase text-zinc-500">Auto-Saved</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#00E5FF]">{savedDisplay}</p>
+                <p className="mt-0.5 font-mono text-[15px] font-semibold text-emerald-700">{savedDisplay}</p>
               </div>
               <div className="p-3">
                 <p className="font-mono text-[10px] uppercase text-zinc-500">Cache Hits</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#FF5E1A]">{wallet.cache_hits}</p>
+                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#FF4D00]">{wallet.cache_hits}</p>
               </div>
             </div>
           </div>
 
           <div className="animate-fade-up-delay lg:col-span-5">
-            <div className="corner-ticks telemetry-scan relative border border-[#1F242E] bg-[#0B0D12] p-1">
-              <div className="flex items-center justify-between border-b border-[#1F242E] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+            <div className="corner-ticks-light border border-[#111111] bg-white shadow-[6px_6px_0px_#111111]">
+              <div className="flex items-center justify-between border-b border-[#E2E2DE] bg-[#F7F7F5] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-zinc-600">
                 <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 bg-emerald-400" />
+                  <span className="h-1.5 w-1.5 bg-emerald-500" />
                   GATEWAY TELEMETRY
                 </span>
-                <span className="text-[#00E5FF]">200 OK</span>
+                <span className="font-semibold text-[#FF4D00]">200 OK</span>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-zinc-300">
+              <pre className="overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-[#111111]">
 {`POST /v1/chat/completions
 {
   "model": "auto/smart",
