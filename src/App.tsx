@@ -885,9 +885,12 @@ print(res.choices[0].message.content)`,
                 <textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleRunPlayground();
+                  }}
                   rows={4}
-                  placeholder="Enter a prompt to test routing, caching, and signed receipts..."
-                  className="w-full rounded-md border border-zinc-200 bg-[#FAFAFA] p-3 text-[13px] outline-none focus:border-zinc-400"
+                  placeholder="Ask anything... (Ctrl/⌘ + Enter to send)"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-white/80 p-3.5 text-[13.5px] leading-relaxed outline-none transition focus:border-slate-400"
                 />
 
                 <div className="mt-3 flex items-center justify-between">
@@ -907,8 +910,19 @@ print(res.choices[0].message.content)`,
 
               {lastAnswer && (
                 <div className="glass-panel rounded-2xl p-5">
-                  <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-500">Gateway Response</p>
-                  <p className="text-[13px] leading-relaxed text-zinc-800">{lastAnswer}</p>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      Assistant Response
+                    </p>
+                    <button
+                      onClick={() => copyText(lastAnswer, 'answer')}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-white"
+                    >
+                      <HugeiconsIcon icon={copiedId === 'answer' ? Tick02Icon : Copy01Icon} size={13} />
+                      {copiedId === 'answer' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-slate-800">{lastAnswer}</p>
                 </div>
               )}
             </div>
