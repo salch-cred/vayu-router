@@ -590,7 +590,15 @@ print(res.choices[0].message.content)`,
       </header>
 
       {/* Smooth Frosted Glass Hero */}
-      <section className="border-b border-slate-900/5">
+      <section className="relative overflow-hidden border-b border-slate-900/5">
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FF4D00]/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"
+          aria-hidden="true"
+        />
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
           <div className="animate-fade-up lg:col-span-7">
             <div className="glass-panel mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-700">
@@ -664,6 +672,39 @@ print(res.choices[0].message.content)`,
 }`}
               </pre>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Architectural Glass Feature Strip */}
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4D00]/10 text-[#FF4D00]">
+              <HugeiconsIcon icon={SparklesIcon} size={18} strokeWidth={1.8} />
+            </div>
+            <h3 className="text-[14px] font-semibold text-slate-900">Smart Auto-Routing</h3>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
+              Automatically dispatches every prompt to the fastest, lowest-cost model across Indic and global regions.
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
+              <HugeiconsIcon icon={FlashIcon} size={18} strokeWidth={1.8} />
+            </div>
+            <h3 className="text-[14px] font-semibold text-slate-900">Token Compression & Cache</h3>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
+              Filler stripping, sliding-window pruning, and prefix alignment cut input bills by up to 98% on repeat reads.
+            </p>
+          </div>
+          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/5 text-slate-900">
+              <HugeiconsIcon icon={ShieldKeyIcon} size={18} strokeWidth={1.8} />
+            </div>
+            <h3 className="text-[14px] font-semibold text-slate-900">PQC-Ready Receipts</h3>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
+              Every API call returns a verifiable cryptographic digest proving exact model, tokens, and INR/USD cost.
+            </p>
           </div>
         </div>
       </section>
