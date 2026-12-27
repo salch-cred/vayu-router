@@ -373,7 +373,7 @@ print(res.choices[0].message.content)`,
       <div className="flex h-7 items-center justify-between border-b border-[#E2E2DE] bg-white px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse bg-[#FF4D00]" />
-          VAYUROUTER · UNIFIED AI API GATEWAY
+          VAYU · UNIFIED AI API GATEWAY
         </span>
         <span className="hidden sm:inline">99.98% UPTIME · INR & USD BILLING · GST READY</span>
       </div>
@@ -383,11 +383,13 @@ print(res.choices[0].message.content)`,
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button onClick={() => setTab('models')} className="flex items-center gap-2.5 font-semibold tracking-tight">
-              <span className="flex h-7 w-7 items-center justify-center bg-[#111111] text-white">
-                <HugeiconsIcon icon={CpuChargeIcon} size={15} strokeWidth={2} />
-              </span>
-              <span className="text-[15px] tracking-tight text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                VAYU<span className="text-[#FF4D00]">ROUTER</span>
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="32" height="32" fill="#111111" />
+                <path d="M8 9H14L19 23H13L8 9Z" fill="#FFFFFF" />
+                <path d="M18 9H24L20 19L17 13L18 9Z" fill="#FF4D00" />
+              </svg>
+              <span className="text-[17px] font-bold tracking-tight text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                vayu<span className="text-[#FF4D00]">.</span>
               </span>
             </button>
 
@@ -1064,14 +1066,13 @@ print(res.choices[0].message.content)`,
       <footer className="mt-16 border-t border-[#0D0D0D] bg-[#0D0D0D] py-10 text-zinc-400">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
           <div className="flex items-center gap-2.5 text-white">
-            <span className="grid h-6 w-6 grid-cols-2 grid-rows-2 overflow-hidden">
-              <span className="bg-[#FFD800]" />
-              <span className="bg-[#FA500F]" />
-              <span className="bg-[#FF8205]" />
-              <span className="bg-white" />
-            </span>
-            <span className="font-semibold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              VayuRouter
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="32" height="32" fill="#FFFFFF" />
+              <path d="M8 9H14L19 23H13L8 9Z" fill="#111111" />
+              <path d="M18 9H24L20 19L17 13L18 9Z" fill="#FF4D00" />
+            </svg>
+            <span className="text-[15px] font-bold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              vayu<span className="text-[#FF4D00]">.</span>
             </span>
           </div>
           <div className="flex flex-wrap gap-6 text-[12px]">
