@@ -5,3 +5,5 @@ gateway/target/
 .env
 .env.local
 *.log
+
+.vercel

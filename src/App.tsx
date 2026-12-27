@@ -48,6 +48,9 @@ export default function App() {
   const [models, setModels] = useState<ModelInfo[]>(SEED_MODELS);
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<'default' | 'input' | 'output' | 'latency' | 'context'>('default');
+  const [sdkLang, setSdkLang] = useState<'ts' | 'py' | 'curl'>('ts');
+  const [byokKey, setByokKey] = useState('');
 
   const [wallet, setWallet] = useState<WalletState>({
     balance_inr: 500.0,
@@ -205,9 +208,11 @@ export default function App() {
     setRunning(true);
     try {
       if (gatewayOnline) {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (byokKey.trim()) headers['x-provider-key'] = byokKey.trim();
         const res = await fetch(`${API_BASE}/v1/chat/completions`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             model: selectedModel,
             messages: [{ role: 'user', content: prompt.trim() }],
@@ -301,13 +306,54 @@ export default function App() {
     }
   };
 
-  const filteredModels = models.filter((m) => {
-    const q = search.toLowerCase();
-    const matchText =
-      m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q);
-    const matchTier = tierFilter === 'All' || m.tier === tierFilter || (tierFilter === 'Free' && m.free_tier);
-    return matchText && matchTier;
-  });
+  const filteredModels = models
+    .filter((m) => {
+      const q = search.toLowerCase();
+      const matchText =
+        m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q);
+      const matchTier = tierFilter === 'All' || m.tier === tierFilter || (tierFilter === 'Free' && m.free_tier);
+      return matchText && matchTier;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'input') return a.input_usd_per_m - b.input_usd_per_m;
+      if (sortBy === 'output') return a.output_usd_per_m - b.output_usd_per_m;
+      if (sortBy === 'latency') return a.latency_ms - b.latency_ms;
+      if (sortBy === 'context') return b.context_length - a.context_length;
+      return 0;
+    });
+
+  const sdkSnippets = {
+    ts: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://api.vayurouter.in/v1",
+  apiKey: process.env.VAYU_API_KEY,
+});
+
+const res = await client.chat.completions.create({
+  model: "auto/smart", // Auto-routes Indic, simple, or hard prompts
+  messages: [{ role: "user", content: "Explain GST filing for SaaS" }],
+});`,
+    py: `from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.vayurouter.in/v1",
+    api_key="sk-vayu-...",
+)
+
+res = client.chat.completions.create(
+    model="auto/smart",  # Auto-routes Indic, simple, or hard prompts
+    messages=[{"role": "user", "content": "Explain GST filing for SaaS"}],
+)
+print(res.choices[0].message.content)`,
+    curl: `curl https://api.vayurouter.in/v1/chat/completions \\
+  -H "Authorization: Bearer sk-vayu-..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "auto/smart",
+    "messages": [{"role": "user", "content": "Explain GST filing for SaaS"}]
+  }'`,
+  };
 
   const balanceDisplay =
     currency === 'INR' ? `₹${wallet.balance_inr.toFixed(2)}` : `$${(wallet.balance_inr / USD_TO_INR).toFixed(2)}`;
@@ -482,10 +528,26 @@ export default function App() {
                   <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium uppercase tracking-wide text-zinc-500">
                     <th className="px-4 py-3">Model</th>
                     <th className="px-4 py-3">Region</th>
-                    <th className="px-4 py-3">Context</th>
-                    <th className="px-4 py-3">Input / 1M</th>
-                    <th className="px-4 py-3">Output / 1M</th>
-                    <th className="px-4 py-3">Latency</th>
+                    <th className="px-4 py-3">
+                      <button onClick={() => setSortBy('context')} className="hover:text-[#09090B]">
+                        Context {sortBy === 'context' ? '↓' : ''}
+                      </button>
+                    </th>
+                    <th className="px-4 py-3">
+                      <button onClick={() => setSortBy('input')} className="hover:text-[#09090B]">
+                        Input / 1M {sortBy === 'input' ? '↑' : ''}
+                      </button>
+                    </th>
+                    <th className="px-4 py-3">
+                      <button onClick={() => setSortBy('output')} className="hover:text-[#09090B]">
+                        Output / 1M {sortBy === 'output' ? '↑' : ''}
+                      </button>
+                    </th>
+                    <th className="px-4 py-3">
+                      <button onClick={() => setSortBy('latency')} className="hover:text-[#09090B]">
+                        Latency {sortBy === 'latency' ? '↑' : ''}
+                      </button>
+                    </th>
                     <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
@@ -493,13 +555,18 @@ export default function App() {
                   {filteredModels.map((m) => (
                     <tr key={m.id} className="hover:bg-zinc-50/60">
                       <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-medium text-[#09090B]">{m.name}</span>
                           {m.free_tier && (
                             <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
                               Free Tier
                             </span>
                           )}
+                          {m.tags.map((tag) => (
+                            <span key={tag} className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-600">
+                              {tag}
+                            </span>
+                          ))}
                         </div>
                         <div className="mt-0.5 font-mono text-[11px] text-zinc-500">{m.id}</div>
                       </td>
@@ -533,36 +600,42 @@ export default function App() {
 
             {/* Quickstart Snippet */}
             <div className="rounded-lg border border-zinc-200 bg-white p-5">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[14px] font-semibold">Drop-in OpenAI SDK compatibility</h2>
                   <p className="text-[12px] text-zinc-500">Change only your baseURL and start saving immediately.</p>
                 </div>
-                <button
-                  onClick={() =>
-                    copyText(
-                      `curl https://api.vayurouter.in/v1/chat/completions -H "Authorization: Bearer sk-vayu-..." -d '{"model":"auto/smart","messages":[{"role":"user","content":"Hello"}]}'`,
-                      'curl'
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1 text-[12px] font-medium hover:bg-zinc-50"
-                >
-                  <HugeiconsIcon icon={copiedId === 'curl' ? Tick02Icon : Copy01Icon} size={14} />
-                  {copiedId === 'curl' ? 'Copied' : 'Copy cURL'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <div className="flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-medium">
+                    {(
+                      [
+                        ['ts', 'TypeScript'],
+                        ['py', 'Python'],
+                        ['curl', 'cURL'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        onClick={() => setSdkLang(id)}
+                        className={`rounded px-2 py-0.5 transition ${
+                          sdkLang === id ? 'bg-white text-[#09090B] shadow-sm' : 'text-zinc-500'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => copyText(sdkSnippets[sdkLang], 'sdk')}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1 text-[12px] font-medium hover:bg-zinc-50"
+                  >
+                    <HugeiconsIcon icon={copiedId === 'sdk' ? Tick02Icon : Copy01Icon} size={14} />
+                    {copiedId === 'sdk' ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
               <pre className="overflow-x-auto rounded-md border border-zinc-200 bg-[#FAFAFA] p-3.5 font-mono text-[12px] leading-relaxed text-zinc-800">
-{`import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "https://api.vayurouter.in/v1",
-  apiKey: process.env.VAYU_API_KEY,
-});
-
-const res = await client.chat.completions.create({
-  model: "auto/smart", // Auto-routes Indic, simple, or hard prompts
-  messages: [{ role: "user", content: "Explain GST filing for SaaS" }],
-});`}
+                {sdkSnippets[sdkLang]}
               </pre>
             </div>
           </div>
@@ -601,21 +674,35 @@ const res = await client.chat.completions.create({
                   ))}
                 </div>
 
-                <div className="mb-3">
-                  <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                    Target Model
-                  </label>
-                  <select
-                    value={selectedModel}
-                    onChange={(e) => setSelectedModel(e.target.value)}
-                    className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-[13px] outline-none focus:border-zinc-400"
-                  >
-                    {models.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} ({m.id})
-                      </option>
-                    ))}
-                  </select>
+                <div className="mb-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                      Target Model
+                    </label>
+                    <select
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-[13px] outline-none focus:border-zinc-400"
+                    >
+                      {models.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} ({m.id})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                      BYOK Key (optional, sent as x-provider-key)
+                    </label>
+                    <input
+                      type="password"
+                      value={byokKey}
+                      onChange={(e) => setByokKey(e.target.value)}
+                      placeholder="gsk_... / AIza... / sk-..."
+                      className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 font-mono text-[12px] outline-none focus:border-zinc-400"
+                    />
+                  </div>
                 </div>
 
                 <textarea
