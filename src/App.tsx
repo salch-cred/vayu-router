@@ -373,7 +373,7 @@ print(res.choices[0].message.content)`,
       <div className="flex h-7 items-center justify-between border-b border-[#E2E2DE] bg-white px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse bg-[#FF4D00]" />
-          VAYU · UNIFIED AI API GATEWAY
+          ROUTEBASE · UNIFIED AI API GATEWAY
         </span>
         <span className="hidden sm:inline">99.98% UPTIME · INR & USD BILLING · GST READY</span>
       </div>
@@ -385,11 +385,11 @@ print(res.choices[0].message.content)`,
             <button onClick={() => setTab('models')} className="flex items-center gap-2.5 font-semibold tracking-tight">
               <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <rect width="32" height="32" fill="#111111" />
-                <path d="M8 9H14L19 23H13L8 9Z" fill="#FFFFFF" />
-                <path d="M18 9H24L20 19L17 13L18 9Z" fill="#FF4D00" />
+                <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
+                <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
               </svg>
               <span className="text-[17px] font-bold tracking-tight text-[#111111]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                vayu<span className="text-[#FF4D00]">.</span>
+                routebase<span className="text-[#FF4D00]">.</span>
               </span>
             </button>
 
@@ -1068,11 +1068,11 @@ print(res.choices[0].message.content)`,
           <div className="flex items-center gap-2.5 text-white">
             <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect width="32" height="32" fill="#FFFFFF" />
-              <path d="M8 9H14L19 23H13L8 9Z" fill="#111111" />
-              <path d="M18 9H24L20 19L17 13L18 9Z" fill="#FF4D00" />
+              <rect x="7" y="20" width="18" height="4" fill="#111111" />
+              <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
             </svg>
             <span className="text-[15px] font-bold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              vayu<span className="text-[#FF4D00]">.</span>
+              routebase<span className="text-[#FF4D00]">.</span>
             </span>
           </div>
           <div className="flex flex-wrap gap-6 text-[12px]">
