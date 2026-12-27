@@ -486,10 +486,11 @@ print(res.choices[0].message.content)`,
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button onClick={() => setTab('models')} className="flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-80">
-              <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="rounded-md shadow-sm">
-                <rect width="32" height="32" fill="#0F172A" />
-                <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
-                <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="shrink-0">
+                <rect width="32" height="32" rx="7" fill="#0F172A" />
+                <path d="M8.5 22.5V10.5H14.5C17 10.5 18.5 11.8 18.5 14C18.5 16.2 17 17.5 14.5 17.5H8.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M16 17.5L22.5 22.5" stroke="#FF4D00" strokeWidth="2.8" strokeLinecap="round" />
+                <circle cx="23.5" cy="10.5" r="2.5" fill="#FF4D00" />
               </svg>
               <span className="text-[17px] font-bold tracking-tight text-slate-900" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 RouteBase<span className="text-[#FF4D00]">.</span>
@@ -1228,10 +1229,11 @@ print(res.choices[0].message.content)`,
           >
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="rounded-md">
-                  <rect width="32" height="32" fill="#0F172A" />
-                  <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
-                  <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="shrink-0">
+                  <rect width="32" height="32" rx="7" fill="#0F172A" />
+                  <path d="M8.5 22.5V10.5H14.5C17 10.5 18.5 11.8 18.5 14C18.5 16.2 17 17.5 14.5 17.5H8.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M16 17.5L22.5 22.5" stroke="#FF4D00" strokeWidth="2.8" strokeLinecap="round" />
+                  <circle cx="23.5" cy="10.5" r="2.5" fill="#FF4D00" />
                 </svg>
                 <h2 className="text-[16px] font-semibold text-slate-900">
                   {authMode === 'signin' ? 'Sign in to RouteBase' : 'Create your account'}
@@ -1327,10 +1329,11 @@ print(res.choices[0].message.content)`,
       <footer className="glass-nav mt-16 border-b-0 border-t border-slate-900/5 py-10 text-slate-600">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
           <div className="flex items-center gap-2.5 text-slate-900">
-            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="rounded-md">
-              <rect width="32" height="32" fill="#0F172A" />
-              <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
-              <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="shrink-0">
+              <rect width="32" height="32" rx="7" fill="#0F172A" />
+              <path d="M8.5 22.5V10.5H14.5C17 10.5 18.5 11.8 18.5 14C18.5 16.2 17 17.5 14.5 17.5H8.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M16 17.5L22.5 22.5" stroke="#FF4D00" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="23.5" cy="10.5" r="2.5" fill="#FF4D00" />
             </svg>
             <span className="text-[15px] font-bold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               RouteBase<span className="text-[#FF4D00]">.</span>
