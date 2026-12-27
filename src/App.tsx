@@ -87,6 +87,39 @@ export default function App() {
   const [lastAnswer, setLastAnswer] = useState<string | null>(null);
   const [lastReceipt, setLastReceipt] = useState<UsageReceipt | null>(null);
 
+  // Auth state
+  const [user, setUser] = useState<{ name: string; email: string } | null>(() => {
+    try {
+      const saved = localStorage.getItem('routebase_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authEmail.trim() || !authPassword.trim()) return;
+    const profile = {
+      name: authMode === 'signup' && authName.trim() ? authName.trim() : authEmail.split('@')[0],
+      email: authEmail.trim(),
+    };
+    setUser(profile);
+    localStorage.setItem('routebase_user', JSON.stringify(profile));
+    setAuthOpen(false);
+    setAuthPassword('');
+  };
+
+  const handleSignOut = () => {
+    setUser(null);
+    localStorage.removeItem('routebase_user');
+  };
+
   // Top-up state
   const [topupAmount, setTopupAmount] = useState(50);
   const [topupNotice, setTopupNotice] = useState<string | null>(null);
@@ -430,6 +463,30 @@ print(res.choices[0].message.content)`,
                 $ USD
               </button>
             </div>
+
+            {user ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden rounded-lg border border-slate-900/10 bg-white/80 px-2.5 py-1 text-[12px] font-medium text-slate-800 sm:inline">
+                  {user.name}
+                </span>
+                <button
+                  onClick={handleSignOut}
+                  className="rounded-lg border border-slate-900/10 bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setAuthMode('signin');
+                  setAuthOpen(true);
+                }}
+                className="rounded-lg border border-slate-900/10 bg-white/80 px-3 py-1.5 text-[12px] font-semibold text-slate-900 transition hover:bg-white"
+              >
+                Sign In
+              </button>
+            )}
 
             <button
               onClick={() => setTab('playground')}
@@ -1130,6 +1187,101 @@ print(res.choices[0].message.content)`,
           </div>
         )}
       </main>
+
+      {/* Frosted Glass Sign In / Sign Up Modal */}
+      {authOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm"
+          onClick={() => setAuthOpen(false)}
+        >
+          <div
+            className="glass-panel w-full max-w-md rounded-2xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="rounded-md">
+                  <rect width="32" height="32" fill="#0F172A" />
+                  <rect x="7" y="20" width="18" height="4" fill="#FFFFFF" />
+                  <path d="M7 16L16 8L25 16H19L16 13L13 16H7Z" fill="#FF4D00" />
+                </svg>
+                <h2 className="text-[16px] font-semibold text-slate-900">
+                  {authMode === 'signin' ? 'Sign in to routebase.' : 'Create your account'}
+                </h2>
+              </div>
+              <button onClick={() => setAuthOpen(false)} className="text-sm text-slate-400 hover:text-slate-700">
+                ✕
+              </button>
+            </div>
+
+            <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-900/10 bg-white/60 p-1 text-[12px] font-medium">
+              <button
+                type="button"
+                onClick={() => setAuthMode('signin')}
+                className={`rounded-lg py-1.5 transition ${authMode === 'signin' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode('signup')}
+                className={`rounded-lg py-1.5 transition ${authMode === 'signup' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
+              {authMode === 'signup' && (
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    placeholder="Salman Samad"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white/90 px-3 text-[13px] outline-none focus:border-slate-400"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white/90 px-3 text-[13px] outline-none focus:border-slate-400"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white/90 px-3 text-[13px] outline-none focus:border-slate-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-slate-900 py-2.5 text-[13px] font-semibold text-white transition hover:bg-slate-800"
+              >
+                {authMode === 'signin' ? 'Sign In →' : 'Create Free Account →'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <footer className="glass-nav mt-16 border-b-0 border-t border-slate-900/5 py-10 text-slate-600">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-[12px] sm:flex-row sm:items-center sm:px-6">
