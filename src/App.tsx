@@ -373,9 +373,9 @@ print(res.choices[0].message.content)`,
       <div className="flex h-7 items-center justify-between border-b border-[#E2E2DE] bg-white px-4 font-mono text-[10px] uppercase tracking-widest text-zinc-500 sm:px-6">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 animate-pulse bg-[#FF4D00]" />
-          ROUTEBASE · UNIFIED AI API GATEWAY
+          ROUTEBASE · POST-QUANTUM READY AI GATEWAY
         </span>
-        <span className="hidden sm:inline">99.98% UPTIME · INR & USD BILLING · GST READY</span>
+        <span className="hidden sm:inline">PQC-READY RECEIPTS · INR & USD BILLING · GST READY</span>
       </div>
 
       {/* Top Navigation */}
@@ -835,9 +835,14 @@ print(res.choices[0].message.content)`,
                       </span>
                     </div>
                     <div className="rounded-md border border-zinc-200 bg-[#FAFAFA] p-2.5">
-                      <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
-                        SHA-256 Signature
-                      </p>
+                      <div className="mb-1 flex items-center justify-between">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                          Integrity Digest (SHA-256)
+                        </p>
+                        <span className="border border-[#FF4D00]/30 bg-[#FF4D00]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#FF4D00]">
+                          PQC-Ready · ML-DSA Path
+                        </span>
+                      </div>
                       <p className="break-all font-mono text-[11px] text-zinc-700">{lastReceipt.signature}</p>
                     </div>
                     <p className="text-[12px] text-zinc-500">{lastReceipt.reason}</p>
@@ -1078,6 +1083,7 @@ print(res.choices[0].message.content)`,
           <div className="flex flex-wrap gap-6 text-[12px]">
             <span>Models</span>
             <span>Smart Router</span>
+            <span>PQC-Ready Security</span>
             <span>UPI & GST Ready</span>
             <span className="text-[#FFD800]">All Systems Operational</span>
           </div>
