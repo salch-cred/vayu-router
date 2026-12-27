@@ -437,8 +437,8 @@ export default function App() {
     ts: `import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://api.vayurouter.in/v1",
-  apiKey: process.env.VAYU_API_KEY,
+  baseURL: "https://vayu-router.vercel.app/v1",
+  apiKey: process.env.ROUTEBASE_API_KEY,
 });
 
 const res = await client.chat.completions.create({
@@ -448,8 +448,8 @@ const res = await client.chat.completions.create({
     py: `from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.vayurouter.in/v1",
-    api_key="sk-vayu-...",
+    base_url="https://vayu-router.vercel.app/v1",
+    api_key="sk-rb-...",
 )
 
 res = client.chat.completions.create(
@@ -457,8 +457,8 @@ res = client.chat.completions.create(
     messages=[{"role": "user", "content": "Explain GST filing for SaaS"}],
 )
 print(res.choices[0].message.content)`,
-    curl: `curl https://api.vayurouter.in/v1/chat/completions \\
-  -H "Authorization: Bearer sk-vayu-..." \\
+    curl: `curl https://vayu-router.vercel.app/v1/chat/completions \\
+  -H "Authorization: Bearer sk-rb-..." \\
   -H "Content-Type: application/json" \\
   -d '{
     "model": "auto/smart",
