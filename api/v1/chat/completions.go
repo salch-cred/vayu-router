@@ -83,7 +83,6 @@ type cachedEntry struct {
 var responseCache = map[string]cachedEntry{}
 
 func compressText(s string) string {
-	// Trim extra whitespace and collapse repeated spaces/newlines to cut input tokens
 	return strings.Join(strings.Fields(s), " ")
 }
 
@@ -109,7 +108,6 @@ func alignMessages(msgs []chatMessage, compress, compact bool) ([]chatMessage, i
 		}
 	}
 
-	// Prefix alignment: keep system messages strictly first for max prompt-cache hit rate
 	out = append(out, systemMsgs...)
 	if compact {
 		out = append(out, chatMessage{
@@ -154,16 +152,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{"error": "Method not allowed"})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": "Method not allowed"})
 		return
 	}
 
@@ -171,16 +160,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	var req chatRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Invalid JSON body"}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Invalid JSON body"}})
 		return
 	}
 
@@ -207,38 +187,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		target = targets["groq/llama-3.3-70b"]
 	}
 
-	byok := strings.TrimSpace(r.Header.Get("x-provider-key"))
-	apiKey := byok
-	if apiKey == "" {
-		apiKey = os.Getenv(target.EnvKey)
-	}
-	if apiKey == "" {
-		apiKey = os.Getenv("OPENROUTER_API_KEY")
-	}
-	if apiKey == "" {
-		apiKey = os.Getenv("GROQ_API_KEY")
-	}
-
-	if apiKey == "" {
-		w.WriteHeader(http.StatusBadGateway)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{
-			"error": map[string]any{
-				"message": fmt.Sprintf("No live API key configured for %s. Set %s in Vercel Env Vars or pass x-provider-key (BYOK).", target.ID, target.EnvKey),
-				"type":    "upstream_configuration_error",
-			},
-		})
-		return
-	}
-
 	doCompress := req.CompressPrompt == nil || *req.CompressPrompt
 	doCompact := req.CompactOutput != nil && *req.CompactOutput
 	useCache := req.UseCache == nil || *req.UseCache
@@ -253,16 +201,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			receiptID := "rcpt_" + randomHex(6)
 			ts := time.Now().Unix()
 			sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%s|%d|%d|0.000000", receiptID, ts, hit.Model, hit.PromptTokens, hit.CompletionTokens)))
-			if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"id":      "chatcmpl-" + receiptID,
 				"object":  "chat.completion",
 				"created": ts,
@@ -299,6 +238,29 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	byok := strings.TrimSpace(r.Header.Get("x-provider-key"))
+	apiKey := byok
+	if apiKey == "" {
+		apiKey = os.Getenv(target.EnvKey)
+	}
+	if apiKey == "" {
+		apiKey = os.Getenv("OPENROUTER_API_KEY")
+	}
+	if apiKey == "" {
+		apiKey = os.Getenv("GROQ_API_KEY")
+	}
+
+	if apiKey == "" {
+		w.WriteHeader(http.StatusBadGateway)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error": map[string]any{
+				"message": fmt.Sprintf("No live API key configured for %s. Set %s in Vercel Env Vars or pass x-provider-key.", target.ID, target.EnvKey),
+				"type":    "upstream_configuration_error",
+			},
+		})
+		return
+	}
+
 	upstreamPayload, _ := json.Marshal(map[string]any{
 		"model":    target.UpstreamModel,
 		"messages": alignedMessages,
@@ -307,16 +269,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	upReq, err := http.NewRequest(http.MethodPost, target.URL, bytes.NewReader(upstreamPayload))
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
 		return
 	}
 	upReq.Header.Set("Content-Type", "application/json")
@@ -326,16 +279,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	upResp, err := client.Do(upReq)
 	if err != nil {
 		w.WriteHeader(http.StatusBadGateway)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
 		return
 	}
 	defer upResp.Body.Close()
@@ -343,16 +287,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	bodyBytes, _ := io.ReadAll(upResp.Body)
 	if upResp.StatusCode >= 400 {
 		w.WriteHeader(upResp.StatusCode)
-		if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
-
-	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": string(bodyBytes)}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": string(bodyBytes)}})
 		return
 	}
 
@@ -382,6 +317,15 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		completionTokens = len(strings.Fields(content)) + 12
 	}
 
+	if useCache && content != "" {
+		responseCache[cacheKey] = cachedEntry{
+			Content:          content,
+			PromptTokens:     promptTokens,
+			CompletionTokens: completionTokens,
+			Model:            target.ID,
+		}
+	}
+
 	baselineUSD := (float64(promptTokens)*3.0 + float64(completionTokens)*15.0) / 1_000_000.0
 	actualUSD := (float64(promptTokens)*target.InPerM + float64(completionTokens)*target.OutPerM) / 1_000_000.0
 	savedINR := baselineUSD - actualUSD
@@ -394,15 +338,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	ts := time.Now().Unix()
 	sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%s|%d|%d|%.6f", receiptID, ts, target.ID, promptTokens, completionTokens, actualUSD)))
 	signature := hex.EncodeToString(sum[:])
-
-	if useCache && content != "" {
-		responseCache[cacheKey] = cachedEntry{
-			Content:          content,
-			PromptTokens:     promptTokens,
-			CompletionTokens: completionTokens,
-			Model:            target.ID,
-		}
-	}
 
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"id":      "chatcmpl-" + receiptID,
@@ -434,6 +369,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			"latency_ms":        time.Since(start).Milliseconds(),
 			"signature":         signature,
 			"reason":            reason,
+			"compressed_chars":  savedChars,
 		},
 	})
 }
