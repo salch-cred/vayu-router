@@ -80,7 +80,18 @@ type cachedEntry struct {
 	Model            string
 }
 
-var responseCache = map[string]cachedEntry{}
+var (
+	responseCache = map[string]cachedEntry{}
+	fastHTTP      = &http.Client{
+		Timeout: 30 * time.Second,
+		Transport: &http.Transport{
+			MaxIdleConns:        100,
+			MaxIdleConnsPerHost: 20,
+			IdleConnTimeout:     90 * time.Second,
+			ForceAttemptHTTP2:   true,
+		},
+	}
+)
 
 func compressText(s string) string {
 	// Collapse redundant whitespace and newlines
@@ -309,8 +320,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	upReq.Header.Set("Content-Type", "application/json")
 	upReq.Header.Set("Authorization", "Bearer "+apiKey)
 
-	client := &http.Client{Timeout: 30 * time.Second}
-	upResp, err := client.Do(upReq)
+	upResp, err := fastHTTP.Do(upReq)
 	if err != nil {
 		w.WriteHeader(http.StatusBadGateway)
 		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": err.Error()}})
