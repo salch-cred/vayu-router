@@ -95,6 +95,8 @@ type chatRequest struct {
 	Messages       []chatMessage `json:"messages"`
 	CompressPrompt *bool         `json:"compress_prompt,omitempty"`
 	CompactOutput  *bool         `json:"compact_output,omitempty"`
+	DeltaReply     *bool         `json:"delta_reply,omitempty"`
+	MaxINRPerCall  *float64      `json:"max_inr_per_call,omitempty"`
 	UseCache       *bool         `json:"use_cache,omitempty"`
 }
 
@@ -277,9 +279,29 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 	doCompress := req.CompressPrompt == nil || *req.CompressPrompt
 	doCompact := req.CompactOutput != nil && *req.CompactOutput
+	doDelta := req.DeltaReply != nil && *req.DeltaReply
 	useCache := req.UseCache == nil || *req.UseCache
 
+	// Hard-Cap Budget Autopilot: downgrade to lowest-cost route if estimated cost exceeds max_inr_per_call
+	budgetCapped := false
+	if req.MaxINRPerCall != nil && *req.MaxINRPerCall > 0 {
+		estIn := float64(len(strings.Fields(lastUser))+24) * 1.35
+		estOut := 250.0
+		estINR := ((estIn*target.InPerM + estOut*target.OutPerM) / 1_000_000.0) * usdToINR
+		if estINR > *req.MaxINRPerCall {
+			target = targets["groq/llama-3.3-70b"]
+			reason = fmt.Sprintf("Budget Autopilot capped to ≤₹%.4f/call -> routed to free tier", *req.MaxINRPerCall)
+			budgetCapped = true
+		}
+	}
+
 	alignedMessages, savedChars, prunedMsgs := alignMessages(req.Messages, doCompress, doCompact)
+	if doDelta {
+		alignedMessages = append([]chatMessage{{
+			Role:    "system",
+			Content: "Delta-Reply mode: return only the exact changed lines, diff, or core answer with zero repetition.",
+		}}, alignedMessages...)
+	}
 	estTokensSaved := savedChars / 4
 	cacheKey := fmt.Sprintf("%s|%s", target.ID, strings.ToLower(compressText(lastUser)))
 
@@ -462,6 +484,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			"compressed_chars":  savedChars,
 			"est_tokens_saved":  estTokensSaved,
 			"pruned_messages":   prunedMsgs,
+			"budget_capped":     budgetCapped,
+			"delta_reply":       doDelta,
 		},
 	})
 }
