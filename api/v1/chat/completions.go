@@ -309,8 +309,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 					"signature":         hex.EncodeToString(sum[:]),
 					"reason":            reason + " (served from semantic cache)",
 					"compressed_chars":  savedChars,
-			"est_tokens_saved":  estTokensSaved,
-			"pruned_messages":   prunedMsgs,
 					"est_tokens_saved":  estTokensSaved,
 					"pruned_messages":   prunedMsgs,
 				},
