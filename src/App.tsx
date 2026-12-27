@@ -481,15 +481,6 @@ print(res.choices[0].message.content)`,
 
   return (
     <div className="min-h-screen text-slate-900">
-      {/* Top Announcement Bar */}
-      <div className="flex h-7 items-center justify-between border-b border-slate-900/5 bg-white/60 px-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 backdrop-blur-md sm:px-6">
-        <span className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF4D00]" />
-          ROUTEBASE · POST-QUANTUM READY AI GATEWAY
-        </span>
-        <span className="hidden sm:inline">PQC-READY RECEIPTS · INR & USD BILLING · GST READY</span>
-      </div>
-
       {/* Frosted Glass Navigation */}
       <header className="glass-nav sticky top-0 z-30">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -592,124 +583,45 @@ print(res.choices[0].message.content)`,
       {/* Smooth Frosted Glass Hero */}
       <section className="relative overflow-hidden border-b border-slate-900/5">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FF4D00]/10 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF4D00]/10 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"
+          className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
           aria-hidden="true"
         />
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
-          <div className="animate-fade-up lg:col-span-7">
-            <div className="glass-panel mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D00]" />
-              Autonomous AI Router · India & Global
-            </div>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:py-10">
+          <div className="animate-fade-up max-w-xl">
             <h1
-              className="text-4xl font-semibold leading-[1.06] tracking-tight text-slate-900 sm:text-5xl lg:text-[54px]"
+              className="text-3xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              One smooth API.
-              <br />
-              Smarter <span className="text-[#FF4D00]">routing</span>.
-              <br />
-              Half the bill.
+              One API for every AI model.{' '}
+              <span className="text-[#FF4D00]">Cut your bill in half.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-600">
-              Route every prompt across Sarvam Indic, Groq Llama, Gemini, DeepSeek, Claude, and GPT automatically —
-              with cryptographic receipts, prompt caching, and instant ₹ INR UPI top-ups.
+            <p className="mt-2.5 text-[14px] leading-relaxed text-slate-600">
+              Auto-route prompts across the fastest global & Indic models with prompt caching and ₹ INR UPI billing.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => setTab('playground')}
-                className="rounded-xl bg-slate-900 px-5 py-2.5 text-[13px] font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800"
-              >
-                Open Smart Router →
-              </button>
-              <button
-                onClick={() => setTab('keys')}
-                className="glass-panel rounded-xl px-5 py-2.5 text-[13px] font-semibold text-slate-900 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
-              >
-                Get API Key
-              </button>
-            </div>
-
-            <div className="glass-panel mt-8 grid max-w-lg grid-cols-3 divide-x divide-slate-900/5 overflow-hidden rounded-2xl">
-              <div className="p-3.5">
-                <p className="font-mono text-[10px] uppercase text-slate-500">Wallet</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-slate-900">{balanceDisplay}</p>
-              </div>
-              <div className="p-3.5">
-                <p className="font-mono text-[10px] uppercase text-slate-500">Auto-Saved</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-emerald-700">{savedDisplay}</p>
-              </div>
-              <div className="p-3.5">
-                <p className="font-mono text-[10px] uppercase text-slate-500">Cache Hits</p>
-                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#FF4D00]">{wallet.cache_hits}</p>
-              </div>
-            </div>
           </div>
 
-          <div className="animate-fade-up-delay lg:col-span-5">
-            <div className="glass-panel overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1">
-              <div className="flex items-center justify-between border-b border-slate-900/5 bg-white/50 px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                <span className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  GATEWAY TELEMETRY
-                </span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">200 OK</span>
-              </div>
-              <pre className="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed text-slate-800">
-{`POST /v1/chat/completions
-{
-  "model": "auto/smart",
-  "routed": "groq/llama-3.3-70b",
-  "region": "global-edge",
-  "latency_ms": 118,
-  "cost_inr": 0.0000,
-  "saved_vs_frontier": "100%",
-  "sig": "sha256:9f86d081...c7d6"
-}`}
-              </pre>
+          <div className="glass-panel grid shrink-0 grid-cols-3 divide-x divide-slate-900/5 overflow-hidden rounded-2xl sm:min-w-[340px]">
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase text-slate-500">Balance</p>
+              <p className="mt-0.5 font-mono text-[15px] font-semibold text-slate-900">{balanceDisplay}</p>
+            </div>
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase text-slate-500">Saved</p>
+              <p className="mt-0.5 font-mono text-[15px] font-semibold text-emerald-700">{savedDisplay}</p>
+            </div>
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase text-slate-500">Cache Hits</p>
+              <p className="mt-0.5 font-mono text-[15px] font-semibold text-[#FF4D00]">{wallet.cache_hits}</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Architectural Glass Feature Strip */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4D00]/10 text-[#FF4D00]">
-              <HugeiconsIcon icon={SparklesIcon} size={18} strokeWidth={1.8} />
-            </div>
-            <h3 className="text-[14px] font-semibold text-slate-900">Smart Auto-Routing</h3>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
-              Automatically dispatches every prompt to the fastest, lowest-cost model across Indic and global regions.
-            </p>
-          </div>
-          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
-              <HugeiconsIcon icon={FlashIcon} size={18} strokeWidth={1.8} />
-            </div>
-            <h3 className="text-[14px] font-semibold text-slate-900">Token Compression & Cache</h3>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
-              Filler stripping, sliding-window pruning, and prefix alignment cut input bills by up to 98% on repeat reads.
-            </p>
-          </div>
-          <div className="glass-panel rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/5 text-slate-900">
-              <HugeiconsIcon icon={ShieldKeyIcon} size={18} strokeWidth={1.8} />
-            </div>
-            <h3 className="text-[14px] font-semibold text-slate-900">PQC-Ready Receipts</h3>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
-              Every API call returns a verifiable cryptographic digest proving exact model, tokens, and INR/USD cost.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {/* Open-source shadcn/ui-style Workspace Tab Bar */}
         <div className="mb-6 flex items-center justify-between border-b border-[#E2E2DE]">
           <div className="flex gap-1 overflow-x-auto">
